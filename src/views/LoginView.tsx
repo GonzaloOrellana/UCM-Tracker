@@ -106,7 +106,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onContinueAsGuest, onForgo
 
           <div className="flex flex-col items-center justify-center mb-6">
             <img
-              src="/logo-marveltracker-blanco.png"
+              src="/logo-marvel-tracker.png"
               alt="Marvel Tracker"
               className="h-10 sm:h-12 w-auto object-contain mb-2 drop-shadow-md"
             />

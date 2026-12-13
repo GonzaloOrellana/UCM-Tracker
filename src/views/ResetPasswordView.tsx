@@ -107,7 +107,7 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
           {/* Header Brand & Title */}
           <div className="text-center space-y-3">
             <img
-              src="/logo-marveltracker-blanco.png"
+              src="/logo-marvel-tracker.png"
               alt="Marvel Tracker"
               className="h-11 sm:h-14 w-auto mx-auto object-contain"
             />
