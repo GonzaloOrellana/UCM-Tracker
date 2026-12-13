@@ -1,295 +1,230 @@
-import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Search, ChevronDown, Check, X } from 'lucide-react';
 import { useMCU } from '../context/MCUContext';
-import { MCUPhase, MCUPriority } from '../types/mcu';
-import { Search, Filter, X, RotateCcw, Check } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { MediaType, NavView, OrderMode } from '../types/mcu';
 
-export const FilterBar: React.FC = () => {
-  const { filters, setFilters, resetFilters, stats } = useMCU();
-  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+interface FilterBarProps {
+  view: NavView;
+  onSelectView: (view: NavView) => void;
+}
 
-  const phaseList: MCUPhase[] = ['Fase 1', 'Fase 2', 'Fase 3', 'Fase 4', 'Fase 5', 'Fase 6'];
+const TYPE_TABS = [
+  { view: 'movies', type: 'movie', label: 'Películas', gem: '/gema-de-realidad.png', glow: '#FB7185', stat: 'movies', noun: 'película' },
+  { view: 'series', type: 'series', label: 'Series', gem: '/gema-de-la-mente.png', glow: '#FBBF24', stat: 'series', noun: 'serie' },
+  { view: 'specials', type: 'special', label: 'Especiales', gem: '/gema-del-espacio.png', glow: '#38BDF8', stat: 'specials', noun: 'especial' },
+] as const;
 
-  const priorityList: { value: 'all' | MCUPriority; label: string; icon: string }[] = [
-    { value: 'all', label: 'Todas', icon: '' },
-    { value: 'esencial', label: 'Esencial', icon: '🔥' },
-    { value: 'recomendada', label: 'Recomendada', icon: '🟢' },
-    { value: 'complementaria', label: 'Complementaria', icon: '🟡' },
-    { value: 'opcional', label: 'Opcional', icon: '⚪' },
+const ORDER_OPTIONS: { value: OrderMode; label: string }[] = [
+  { value: 'recommended', label: 'Recomendado' },
+  { value: 'release', label: 'De estreno' },
+  { value: 'chronological', label: 'Cronológico' },
+];
+
+/**
+ * Cabecera del Catálogo (Figma · "Catálogo"): título, selector por tipo con gemas,
+ * buscador glass, chips de filtro rápido y orden.
+ */
+export const FilterBar: React.FC<FilterBarProps> = ({ view, onSelectView }) => {
+  const { filters, setFilters, stats, availableItems } = useMCU();
+  const [orderOpen, setOrderOpen] = useState(false);
+  const orderRef = useRef<HTMLDivElement>(null);
+
+  // Sin tipo elegido (vista "catalog") se ven películas, series y especiales juntas
+  const activeTab = TYPE_TABS.find((t) => t.view === view);
+
+  // Fases que existen para este tipo
+  const phases = useMemo(() => {
+    const set = new Set<string>();
+    availableItems.forEach((i) => {
+      if ((!activeTab || i.tipo === (activeTab.type as MediaType)) && /^Fase \d+$/.test(i.fase)) set.add(i.fase);
+    });
+    return [...set].sort((a, b) => parseInt(a.slice(5), 10) - parseInt(b.slice(5), 10));
+  }, [availableItems, activeTab]);
+
+  // Si la fase elegida no existe en este tipo, se limpia
+  useEffect(() => {
+    if (filters.phase !== 'all' && !phases.includes(filters.phase)) setFilters({ phase: 'all' });
+  }, [phases, filters.phase, setFilters]);
+
+  useEffect(() => {
+    if (!orderOpen) return;
+    const close = (e: MouseEvent) => {
+      if (orderRef.current && !orderRef.current.contains(e.target as Node)) setOrderOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [orderOpen]);
+
+  const noQuickFilter =
+    !activeTab && filters.status === 'all' && filters.priority === 'all' && filters.phase === 'all';
+
+  const chips: { key: string; label: string; active: boolean; onClick: () => void }[] = [
+    {
+      key: 'all',
+      label: 'Todas',
+      active: noQuickFilter,
+      onClick: () => {
+        setFilters({ status: 'all', priority: 'all', phase: 'all' });
+        if (activeTab) onSelectView('catalog');
+      },
+    },
+    {
+      key: 'unwatched',
+      label: 'Pendientes',
+      active: filters.status === 'unwatched',
+      onClick: () => setFilters({ status: filters.status === 'unwatched' ? 'all' : 'unwatched' }),
+    },
+    {
+      key: 'watched',
+      label: 'Vistas',
+      active: filters.status === 'watched',
+      onClick: () => setFilters({ status: filters.status === 'watched' ? 'all' : 'watched' }),
+    },
+    {
+      key: 'esencial',
+      label: 'Esenciales',
+      active: filters.priority === 'esencial',
+      onClick: () => setFilters({ priority: filters.priority === 'esencial' ? 'all' : 'esencial' }),
+    },
+    ...phases.map((phase) => ({
+      key: phase,
+      label: phase,
+      active: filters.phase === phase,
+      onClick: () => setFilters({ phase: filters.phase === phase ? 'all' : phase }),
+    })),
   ];
 
-  const hasActiveSecondaryFilters =
-    filters.status !== 'all' ||
-    filters.phase !== 'all' ||
-    filters.priority !== 'all' ||
-    filters.order !== 'recommended';
+  const orderLabel = ORDER_OPTIONS.find((o) => o.value === filters.order)?.label ?? 'Recomendado';
 
-  // Lock body scroll when side drawer is open
-  useEffect(() => {
-    if (isFiltersOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isFiltersOpen]);
-
-  // Material Motion transition easing curve
-  const transitionEase: [number, number, number, number] = [0.16, 1, 0.3, 1];
+  const orderControl = (
+    <div ref={orderRef} className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setOrderOpen((o) => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={orderOpen}
+        className="flex items-center gap-1 cursor-pointer text-[12px] lg:text-[13px] py-1"
+      >
+        <span className="font-sans text-white/50">Orden:</span>
+        <span className="font-display font-bold text-white/90">{orderLabel}</span>
+        <ChevronDown className={`w-3.5 h-3.5 text-white/90 transition-transform ${orderOpen ? 'rotate-180' : ''}`} />
+      </button>
+      {orderOpen && (
+        <ul
+          role="listbox"
+          className="absolute z-30 mt-2 left-0 md:left-auto md:right-0 min-w-[180px] glass-panel rounded-2xl p-1.5 shadow-2xl"
+        >
+          {ORDER_OPTIONS.map((o) => (
+            <li key={o.value}>
+              <button
+                type="button"
+                role="option"
+                aria-selected={filters.order === o.value}
+                onClick={() => {
+                  setFilters({ order: o.value });
+                  setOrderOpen(false);
+                }}
+                className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-left font-display text-[13px] cursor-pointer transition-colors ${
+                  filters.order === o.value ? 'bg-white/15 text-white font-bold' : 'text-white/75 hover:bg-white/10'
+                }`}
+              >
+                {o.label}
+                {filters.order === o.value && <Check className="w-4 h-4" />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 
   return (
-    <>
-      <div className="relative mb-6">
-
-        {/* Single Horizontal Capsule Bar with Sunken Well Neumorphic Depth */}
-        <div className="neu-sunken-well rounded-full px-4 py-2 sm:px-5 sm:py-2.5 flex items-center justify-between gap-3 text-xs text-white">
-
-          {/* Left Side: Search Input */}
-          <div className="flex items-center gap-2.5 flex-1 min-w-0">
-            <Search className="w-4 h-4 text-zinc-400 shrink-0" />
-            <input
-              type="text"
-              value={filters.search}
-              onChange={(e) => setFilters({ search: e.target.value })}
-              placeholder="BUSCAR PRODUCCIONES..."
-              className="w-full bg-transparent border-none outline-none text-white placeholder:text-zinc-500 font-display font-bold text-xs sm:text-sm uppercase tracking-wider truncate"
-            />
-          </div>
-
-          {/* Right Side: Single Tactile Extruded Filters Button */}
-          <div className="flex items-center shrink-0">
-            <button
-              type="button"
-              onClick={() => setIsFiltersOpen(true)}
-              className={`px-4 py-1.5 rounded-full cursor-pointer flex items-center gap-2 font-display font-bold text-xs uppercase tracking-wider relative transition-all ${
-                isFiltersOpen || hasActiveSecondaryFilters
-                  ? 'neu-pill-button-active'
-                  : 'neu-pill-button text-white'
-              }`}
-            >
-              <Filter className="w-3.5 h-3.5" />
-              <span>Filtros</span>
-              {hasActiveSecondaryFilters && (
-                <span className="w-2 h-2 rounded-full bg-marvel-red shadow-[0_0_6px_rgba(200,29,37,0.8)]" />
-              )}
-            </button>
-          </div>
-
+    <div className="mb-6 lg:mb-8">
+      {/* Título + selector por tipo */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 md:gap-6">
+        <h1 className="font-display font-bold text-white text-[32px] md:text-[34px] lg:text-[40px] leading-tight">
+          Catálogo
+        </h1>
+        <div className="grid grid-cols-3 gap-1 p-1.5 md:p-0 rounded-[22px] md:w-[350px] lg:w-[532px]">
+          {TYPE_TABS.map((t) => {
+            const active = t.view === activeTab?.view;
+            const s = stats[t.stat];
+            return (
+              <button
+                key={t.view}
+                type="button"
+                onClick={() => onSelectView(active ? 'catalog' : t.view)}
+                title={active ? `Ver todos los tipos` : `Ver solo ${t.label.toLowerCase()}`}
+                aria-pressed={active}
+                className={`h-14 lg:h-[58px] rounded-[17px] flex flex-col items-center justify-center gap-1 cursor-pointer transition-all ${
+                  active ? 'glass-active shadow-lg' : 'border border-transparent hover:bg-white/5'
+                }`}
+              >
+                <span className="flex items-center gap-1.5">
+                  <span className="relative w-5 h-5 shrink-0">
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-[1px] rounded-full blur-[8px]"
+                      style={{ backgroundColor: t.glow, opacity: active ? 0.5 : 0.25 }}
+                    />
+                    <img src={t.gem} alt="" className={`relative w-5 h-5 object-contain ${active ? '' : 'opacity-60'}`} />
+                  </span>
+                  <span className={`font-display font-bold text-[13px] text-white ${active ? '' : 'opacity-60'}`}>
+                    {t.label}
+                  </span>
+                </span>
+                <span className={`font-display font-semibold text-[11px] text-white ${active ? 'opacity-75' : 'opacity-45'}`}>
+                  {s.watched}/{s.total}
+                </span>
+              </button>
+            );
+          })}
         </div>
-
       </div>
 
-      {/* Render Backdrop & Right-to-Left Slide Drawer at document.body level via React Portal with AnimatePresence */}
-      {createPortal(
-        <AnimatePresence>
-          {isFiltersOpen && (
-            <div className="relative z-[9999]">
-              {/* Backdrop Overlay with Smooth Fade Enter/Exit */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.3, ease: transitionEase }}
-                className="fixed inset-0 bg-black/70 backdrop-blur-md z-[9999] cursor-pointer"
-                onClick={() => setIsFiltersOpen(false)}
-              />
-
-              {/* Right-to-Left Slide-Over Filter Drawer Panel with Smooth Slide Enter/Exit */}
-              <motion.div
-                initial={{ x: '100%' }}
-                animate={{ x: '0%' }}
-                exit={{ x: '100%' }}
-                transition={{ duration: 0.35, ease: transitionEase }}
-                className="fixed top-0 right-0 bottom-0 w-80 sm:w-96 max-w-[88vw] tactile-bento-card border-l border-white/20 shadow-2xl z-[10000] flex flex-col overflow-hidden text-white rounded-none sm:rounded-l-3xl"
-              >
-                {/* Drawer Header */}
-                <div className="pt-6 px-6 pb-3 flex items-center justify-between shrink-0 border-b border-white/10">
-                  <h2 className="text-base font-display text-white uppercase tracking-wider">Filtros de Búsqueda</h2>
-                  <button
-                    type="button"
-                    onClick={() => setIsFiltersOpen(false)}
-                    className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-zinc-400 hover:text-white transition-all cursor-pointer active:scale-95"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                {/* Drawer Content */}
-                <div className="p-6 space-y-6 overflow-y-auto flex-1 text-xs text-white">
-
-                  {/* Section 1: Order Mode */}
-                  <div>
-                    <label className="font-display font-bold block mb-2.5 text-[11px] uppercase tracking-wider text-zinc-400">
-                      Orden
-                    </label>
-                    <div className="space-y-2">
-                      <button
-                        type="button"
-                        onClick={() => setFilters({ order: 'recommended' })}
-                        className={`w-full p-3 rounded-2xl border text-left font-medium transition-all flex items-center justify-between cursor-pointer ${
-                          filters.order === 'recommended'
-                            ? 'bg-gradient-to-r from-red-700 via-rose-600 to-red-800 text-white border-red-400/40 shadow-lg shadow-red-950/60 border-t-white/40'
-                            : 'bg-white/5 hover:bg-white/10 text-zinc-300 border-white/10 backdrop-blur-md'
-                        }`}
-                      >
-                        <span>Recomendado</span>
-                        {filters.order === 'recommended' && <Check className="w-4 h-4 text-white stroke-[2.5]" />}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setFilters({ order: 'release' })}
-                        className={`w-full p-3 rounded-2xl border text-left font-medium transition-all flex items-center justify-between cursor-pointer ${
-                          filters.order === 'release'
-                            ? 'bg-gradient-to-r from-red-700 via-rose-600 to-red-800 text-white border-red-400/40 shadow-lg shadow-red-950/60 border-t-white/40'
-                            : 'bg-white/5 hover:bg-white/10 text-zinc-300 border-white/10 backdrop-blur-md'
-                        }`}
-                      >
-                        <span>De Estreno</span>
-                        {filters.order === 'release' && <Check className="w-4 h-4 text-white stroke-[2.5]" />}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setFilters({ order: 'chronological' })}
-                        className={`w-full p-3 rounded-2xl border text-left font-medium transition-all flex items-center justify-between cursor-pointer ${
-                          filters.order === 'chronological'
-                            ? 'bg-gradient-to-r from-red-700 via-rose-600 to-red-800 text-white border-red-400/40 shadow-lg shadow-red-950/60 border-t-white/40'
-                            : 'bg-white/5 hover:bg-white/10 text-zinc-300 border-white/10 backdrop-blur-md'
-                        }`}
-                      >
-                        <span>Cronológico</span>
-                        {filters.order === 'chronological' && <Check className="w-4 h-4 text-white stroke-[2.5]" />}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Section 2: Watched Status */}
-                  <div>
-                    <label className="font-display font-bold block mb-2.5 text-[11px] uppercase tracking-wider text-zinc-400">
-                      Vista
-                    </label>
-                    <div className="grid grid-cols-3 gap-1.5 bg-[#080911] p-1.5 rounded-2xl border border-white/10 shadow-inner">
-                      <button
-                        type="button"
-                        onClick={() => setFilters({ status: 'all' })}
-                        className={`py-2 rounded-xl font-bold font-display uppercase tracking-wider text-[10px] transition-all text-center cursor-pointer ${
-                          filters.status === 'all'
-                            ? 'bg-gradient-to-b from-white to-zinc-200 text-zinc-950 shadow-md border-t border-white'
-                            : 'text-zinc-400 hover:text-white'
-                        }`}
-                      >
-                        Todas ({stats.total})
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setFilters({ status: 'watched' })}
-                        className={`py-2 rounded-xl font-bold font-display uppercase tracking-wider text-[10px] transition-all text-center cursor-pointer ${
-                          filters.status === 'watched'
-                            ? 'bg-gradient-to-b from-white to-zinc-200 text-zinc-950 shadow-md border-t border-white'
-                            : 'text-zinc-400 hover:text-white'
-                        }`}
-                      >
-                        Vistas ({stats.watched})
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setFilters({ status: 'unwatched' })}
-                        className={`py-2 rounded-xl font-bold font-display uppercase tracking-wider text-[10px] transition-all text-center cursor-pointer ${
-                          filters.status === 'unwatched'
-                            ? 'bg-gradient-to-b from-white to-zinc-200 text-zinc-950 shadow-md border-t border-white'
-                            : 'text-zinc-400 hover:text-white'
-                        }`}
-                      >
-                        Pendientes
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Section 3: MCU Phase Filter */}
-                  <div>
-                    <label className="font-display font-bold block mb-2.5 text-[11px] uppercase tracking-wider text-zinc-400">
-                      Fase del MCU
-                    </label>
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setFilters({ phase: 'all' })}
-                        className={`p-2.5 rounded-xl border text-center font-display font-bold uppercase tracking-wider text-xs transition-all cursor-pointer ${
-                          filters.phase === 'all'
-                            ? 'bg-gradient-to-r from-red-700 via-rose-600 to-red-800 text-white border-red-400/40 shadow-md border-t-white/40'
-                            : 'bg-white/5 hover:bg-white/10 text-zinc-300 border-white/10 backdrop-blur-md'
-                        }`}
-                      >
-                        Todas
-                      </button>
-                      {phaseList.map((phase) => (
-                        <button
-                          key={phase}
-                          type="button"
-                          onClick={() => setFilters({ phase })}
-                          className={`p-2.5 rounded-xl border text-center font-display font-bold uppercase tracking-wider text-xs transition-all cursor-pointer ${
-                            filters.phase === phase
-                              ? 'bg-gradient-to-r from-red-700 via-rose-600 to-red-800 text-white border-red-400/40 shadow-md border-t-white/40'
-                              : 'bg-white/5 hover:bg-white/10 text-zinc-300 border-white/10 backdrop-blur-md'
-                          }`}
-                        >
-                          {phase}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Section 4: Priority Filter */}
-                  <div>
-                    <label className="font-display font-bold block mb-2.5 text-[11px] uppercase tracking-wider text-zinc-400">
-                      Prioridad
-                    </label>
-                    <div className="grid grid-cols-2 gap-2">
-                      {priorityList.map((p) => (
-                        <button
-                          key={p.value}
-                          type="button"
-                          onClick={() => setFilters({ priority: p.value })}
-                          className={`p-2.5 rounded-xl border text-center font-sans font-bold uppercase tracking-wider text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                            filters.priority === p.value
-                              ? 'bg-gradient-to-r from-red-700 via-rose-600 to-red-800 text-white border-red-400/40 shadow-md border-t-white/40'
-                              : 'bg-white/5 hover:bg-white/10 text-zinc-300 border-white/10 backdrop-blur-md'
-                          }`}
-                        >
-                          {p.icon && <span>{p.icon}</span>}
-                          <span>{p.label}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Optional Reset Action Button */}
-                  {hasActiveSecondaryFilters && (
-                    <div className="pt-2 border-t border-white/10">
-                      <button
-                        type="button"
-                        onClick={resetFilters}
-                        className="w-full py-2.5 text-xs text-red-400 hover:text-red-300 font-display font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer bg-red-950/30 hover:bg-red-900/40 border border-red-500/30 rounded-xl transition-all"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" /> Limpiar todos los filtros
-                      </button>
-                    </div>
-                  )}
-
-                </div>
-
-              </motion.div>
-            </div>
+      {/* Buscador + chips + orden */}
+      <div className="mt-4 md:mt-6 lg:mt-7 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-4">
+        <label className="glass-panel rounded-full h-[46px] flex items-center gap-2.5 px-4 lg:w-[400px] shrink-0">
+          <Search className="w-[18px] h-[18px] text-white/60 shrink-0" />
+          <input
+            type="text"
+            value={filters.search}
+            onChange={(e) => setFilters({ search: e.target.value })}
+            placeholder={`Buscar ${activeTab?.noun ?? 'producción'}…`}
+            aria-label={`Buscar ${activeTab?.noun ?? 'producción'}`}
+            className="flex-1 min-w-0 bg-transparent outline-none border-none font-sans text-[14px] text-white placeholder:text-white/45"
+          />
+          {filters.search && (
+            <button
+              type="button"
+              onClick={() => setFilters({ search: '' })}
+              aria-label="Borrar búsqueda"
+              className="text-white/60 hover:text-white cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
           )}
-        </AnimatePresence>,
-        document.body
-      )}
-    </>
+        </label>
+
+        <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-4 flex-1 min-w-0">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-5 px-5 md:mx-0 md:px-0 flex-1 min-w-0">
+            {chips.map((c) => (
+              <button
+                key={c.key}
+                type="button"
+                onClick={c.onClick}
+                aria-pressed={c.active}
+                className={`h-9 px-4 rounded-full shrink-0 font-display text-[13px] cursor-pointer transition-colors ${
+                  c.active ? 'glass-chip-active font-bold' : 'glass-chip text-white/80 font-semibold hover:bg-white/10'
+                }`}
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
+          {orderControl}
+        </div>
+      </div>
+    </div>
   );
 };
