@@ -1,6 +1,5 @@
 import React, { useState, memo } from 'react';
 import { Handle, Position, NodeProps, Node } from '@xyflow/react';
-import { Check } from 'lucide-react';
 import { MCUItem } from '../../types/mcu';
 
 export type RoadmapNodeData = {
@@ -15,6 +14,8 @@ export type RoadmapNodeData = {
   isPrerequisite?: boolean;
   isUnlock?: boolean;
   isDimmed?: boolean;
+  /** Primera pendiente en orden recomendado (Figma · "Siguiente") */
+  isNext?: boolean;
   onToggleWatched: (id: string) => void;
   onOpenDetail?: (item: MCUItem) => void;
   onSelectNode: (id: string) => void;
@@ -34,7 +35,7 @@ export const RoadmapNode = memo(
       isPrerequisite,
       isUnlock,
       isDimmed,
-      onToggleWatched,
+      isNext,
       onSelectNode,
     } = data;
 
@@ -52,12 +53,12 @@ export const RoadmapNode = memo(
     } else if (isUnlock) {
       borderAndGlowClasses =
         'border-purple-400 ring-2 ring-purple-400/80 shadow-[0_0_22px_rgba(168,85,247,0.75)] scale-[1.02] animate-pulse z-20';
-    } else if (isWatched) {
-      borderAndGlowClasses = isSpecial
-        ? 'border-emerald-500/80 border-dashed shadow-[0_0_16px_rgba(16,185,129,0.35)]'
-        : 'border-emerald-500/80 shadow-[0_0_16px_rgba(16,185,129,0.35)]';
+    } else if (isNext) {
+      borderAndGlowClasses =
+        'border-2 border-[#E62429] ring-[6px] ring-[#E62429]/25 shadow-[0_0_28px_rgba(230,36,41,0.6)] z-20';
     } else if (isNexus) {
-      borderAndGlowClasses = 'border-rose-500/70 ring-1 ring-rose-500/40 shadow-[0_0_18px_rgba(230,36,41,0.35)]';
+      // Figma: el rojo queda reservado para "Siguiente"
+      borderAndGlowClasses = 'border-white/20 shadow-[0_10px_24px_rgba(0,0,0,0.6)]';
     } else if (isSpecial) {
       borderAndGlowClasses = 'border-amber-400/35 border-dashed shadow-[0_6px_20px_rgba(245,158,11,0.18)]';
     }
@@ -66,9 +67,9 @@ export const RoadmapNode = memo(
       <div
         onClick={() => onSelectNode(item.id)}
         style={{
-          contain: 'layout paint',
+          contain: 'layout',
         }}
-        className={`relative w-[172px] sm:w-[180px] aspect-[2/3] rounded-2xl overflow-hidden bg-[#0A0D18] border transition-[opacity,transform,box-shadow,border-color,filter] duration-200 select-none cursor-pointer ${borderAndGlowClasses} ${
+        className={`relative w-[172px] sm:w-[180px] aspect-[2/3] rounded-2xl bg-[#0A0D18] border transition-[opacity,transform,box-shadow,border-color,filter] duration-200 select-none cursor-pointer ${borderAndGlowClasses} ${
           isDimmed
             ? 'opacity-25 filter grayscale-[0.75] scale-95 pointer-events-auto'
             : 'opacity-100'
@@ -79,55 +80,44 @@ export const RoadmapNode = memo(
           type="target"
           position={Position.Top}
           id="target-top"
-          className="!w-2.5 !h-2.5 !-top-1 !bg-zinc-400 !border-2 !border-[#0A0D18]"
+          className="!opacity-0 !w-2.5 !h-2.5 !-top-1 !bg-zinc-400 !border-2 !border-[#0A0D18]"
         />
         <Handle
           type="source"
           position={Position.Bottom}
           id="source-bottom"
-          className="!w-2.5 !h-2.5 !-bottom-1 !bg-[#00A8FF] !border-2 !border-[#0A0D18]"
+          className="!opacity-0 !w-2.5 !h-2.5 !-bottom-1 !bg-[#00A8FF] !border-2 !border-[#0A0D18]"
         />
         <Handle
           type="target"
           position={Position.Left}
           id="target-left"
-          className="!w-2.5 !h-2.5 !-left-1 !bg-zinc-400 !border-2 !border-[#0A0D18]"
+          className="!opacity-0 !w-2.5 !h-2.5 !-left-1 !bg-zinc-400 !border-2 !border-[#0A0D18]"
         />
         <Handle
           type="source"
           position={Position.Right}
           id="source-right"
-          className="!w-2.5 !h-2.5 !-right-1 !bg-[#00A8FF] !border-2 !border-[#0A0D18]"
+          className="!opacity-0 !w-2.5 !h-2.5 !-right-1 !bg-[#00A8FF] !border-2 !border-[#0A0D18]"
         />
         <Handle
           type="source"
           position={Position.Left}
           id="source-left"
-          className="!w-2.5 !h-2.5 !-left-1 !bg-[#00A8FF] !border-2 !border-[#0A0D18]"
+          className="!opacity-0 !w-2.5 !h-2.5 !-left-1 !bg-[#00A8FF] !border-2 !border-[#0A0D18]"
         />
         <Handle
           type="target"
           position={Position.Right}
           id="target-right"
-          className="!w-2.5 !h-2.5 !-right-1 !bg-zinc-400 !border-2 !border-[#0A0D18]"
+          className="!opacity-0 !w-2.5 !h-2.5 !-right-1 !bg-zinc-400 !border-2 !border-[#0A0D18]"
         />
 
-        {/* Botón rápido "Marcar como vista" en esquina superior derecha */}
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggleWatched(item.id);
-          }}
-          className={`absolute top-2 right-2 z-20 w-6 h-6 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer shadow-md ${
-            isWatched
-              ? 'bg-emerald-500 text-white border border-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.8)]'
-              : 'bg-black/60 text-zinc-300 border border-white/20'
-          }`}
-          title={isWatched ? 'Marcar como pendiente' : 'Marcar como vista'}
-        >
-          <Check className={`w-3.5 h-3.5 stroke-[2.5] ${isWatched ? 'scale-100' : 'opacity-70'}`} />
-        </button>
+        {isNext && (
+          <span className="absolute -top-11 left-1/2 -translate-x-1/2 z-30 px-4 py-1.5 rounded-full bg-[#E62429] font-display font-bold text-[15px] tracking-[0.04em] text-white whitespace-nowrap shadow-[0_0_16px_rgba(230,36,41,0.6)]">
+            SIGUIENTE
+          </span>
+        )}
 
         {/* Imagen del Póster con Lazy Loading y dimensiones preasignadas */}
         {!imageError ? (
@@ -139,12 +129,10 @@ export const RoadmapNode = memo(
             loading="lazy"
             decoding="async"
             onError={() => setImageError(true)}
-            className={`w-full h-full object-cover ${
-              isWatched ? 'opacity-85' : 'opacity-100'
-            }`}
+            className={`w-full h-full object-cover rounded-[15px] ${isWatched ? 'poster-watched' : ''}`}
           />
         ) : (
-          <div className="w-full h-full bg-[#141624] p-3 flex flex-col items-center justify-center text-center">
+          <div className="w-full h-full rounded-[15px] bg-[#141624] p-3 flex flex-col items-center justify-center text-center">
             <span className="text-[11px] text-zinc-400 font-medium line-clamp-2">{item.titulo}</span>
           </div>
         )}
@@ -159,6 +147,7 @@ export const RoadmapNode = memo(
       prev.data.isPrerequisite === next.data.isPrerequisite &&
       prev.data.isUnlock === next.data.isUnlock &&
       prev.data.isDimmed === next.data.isDimmed &&
+      prev.data.isNext === next.data.isNext &&
       prev.data.isNexus === next.data.isNexus &&
       prev.data.isSpecial === next.data.isSpecial &&
       prev.data.item.urlPoster === next.data.item.urlPoster

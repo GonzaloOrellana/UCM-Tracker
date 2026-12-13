@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import {
   ReactFlow,
   ReactFlowProvider,
@@ -23,8 +23,7 @@ import {
 import { RoadmapNode, RoadmapNodeType } from '../components/roadmap/RoadmapNode';
 import { UniverseContainerNode } from '../components/roadmap/UniverseContainerNode';
 import { RoadmapEdge, RoadmapEdgeType } from '../components/roadmap/RoadmapEdge';
-import { RoadmapControls } from '../components/roadmap/RoadmapControls';
-import { ArrowLeft, Compass, Filter, ChevronDown, Check } from 'lucide-react';
+import { LocateFixed } from 'lucide-react';
 
 interface RoadmapViewProps {
   onBackToDashboard: () => void;
@@ -40,20 +39,15 @@ const edgeTypes = {
   roadmapEdge: RoadmapEdge,
 };
 
-const RoadmapCanvasContent: React.FC<RoadmapViewProps> = ({
-  onBackToDashboard,
-}) => {
-  const { items, watchedIds, toggleWatched } = useMCU();
+const RoadmapCanvasContent: React.FC<RoadmapViewProps> = () => {
+  const { items, availableItems, watchedIds, toggleWatched } = useMCU();
   const { setCenter, fitView } = useReactFlow();
+  const activeChipRef = useRef<HTMLButtonElement>(null);
+  const [flowReady, setFlowReady] = useState(false);
+  const didInitialFocus = useRef(false);
 
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [activePhase, setActivePhase] = useState<PhaseFilter>('all');
-  const [showOnlyUnwatched, setShowOnlyUnwatched] = useState<boolean>(false);
-  const [isPhaseDropdownOpen, setIsPhaseDropdownOpen] = useState<boolean>(false);
-
-  const currentPhaseMeta = useMemo(() => {
-    return PHASE_FILTERS.find((p) => p.id === activePhase) || PHASE_FILTERS[0];
-  }, [activePhase]);
 
   // Mapeo rápido de ID a item completo
   const itemsMap = useMemo(() => {
@@ -86,15 +80,32 @@ const RoadmapCanvasContent: React.FC<RoadmapViewProps> = ({
     return { x, y, zoom };
   }, []);
 
-  // Asegurar centrado en el inicio de la saga (Iron Man 1 / Fase 1) al abrir el mapa en celular o desktop
+
+  // "Siguiente": primera pendiente (con nodo en el mapa) en orden recomendado
+  const nextId = useMemo(() => {
+    const inMap = new Set(ROADMAP_NODE_LAYOUTS.map((l) => l.id));
+    return availableItems
+      .filter((i) => inMap.has(i.id) && !watchedIds.has(i.id))
+      .sort((a, b) => (a.ordenRecomendado ?? a.ordenCronologico) - (b.ordenRecomendado ?? b.ordenCronologico))[0]?.id;
+  }, [availableItems, watchedIds]);
+
+  const nextLayout = useMemo(() => ROADMAP_NODE_LAYOUTS.find((l) => l.id === nextId), [nextId]);
+
+  // Lleva la cámara al póster "Siguiente" (centro del nodo de 180x270)
+  const focusNext = useCallback(
+    (duration: number) => {
+      if (!nextLayout) return false;
+      const zoom = window.innerWidth < 768 ? 0.5 : 0.62;
+      setCenter(nextLayout.x + 90, nextLayout.y + 135, { zoom, duration });
+      return true;
+    },
+    [nextLayout, setCenter]
+  );
+
+  // Mantener visible el chip activo en celular
   useEffect(() => {
-    const isMobile = window.innerWidth < 640;
-    const zoom = isMobile ? 0.65 : 0.85;
-    const timer = setTimeout(() => {
-      setCenter(90, isMobile ? 320 : 380, { zoom, duration: 350 });
-    }, 60);
-    return () => clearTimeout(timer);
-  }, [setCenter]);
+    activeChipRef.current?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [activePhase]);
 
   // Manejador de selección de nodo
   const handleSelectNode = useCallback((id: string) => {
@@ -103,7 +114,6 @@ const RoadmapCanvasContent: React.FC<RoadmapViewProps> = ({
 
   const handlePaneClick = useCallback(() => {
     setSelectedNodeId(null);
-    setIsPhaseDropdownOpen(false);
   }, []);
 
   // Manejador del filtro de Fases con vuelo de cámara suave y soporte mobile
@@ -131,8 +141,26 @@ const RoadmapCanvasContent: React.FC<RoadmapViewProps> = ({
     [fitView, setCenter]
   );
 
-  // Botón centrar mapa adaptado a pantallas móviles
-  const handleResetView = useCallback(() => {
+  // Al abrir: ir al póster "Siguiente"; si ya viste todo, al inicio de la saga
+  useEffect(() => {
+    // Esperar a que el lienzo esté medido y los datos cargados
+    if (!flowReady || didInitialFocus.current || availableItems.length === 0) return;
+    const timer = setTimeout(() => {
+      didInitialFocus.current = true;
+      // Sin animación: el mapa abre directamente en el "Siguiente"
+      if (!focusNext(0)) {
+        const isMobile = window.innerWidth < 640;
+        setCenter(90, isMobile ? 320 : 380, { zoom: isMobile ? 0.65 : 0.85, duration: 0 });
+      }
+    }, 60);
+    return () => clearTimeout(timer);
+    // Solo la primera vez que el lienzo está listo
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flowReady, availableItems.length]);
+
+  // Botón localizar: va al "Siguiente" (o centra la fase si no hay pendientes)
+  const handleLocate = useCallback(() => {
+    if (focusNext(600)) return;
     const isMobile = window.innerWidth < 640;
     if (activePhase === 'all') {
       if (isMobile) {
@@ -147,7 +175,7 @@ const RoadmapCanvasContent: React.FC<RoadmapViewProps> = ({
         setCenter(meta.centerX, meta.centerY, { duration: 600, zoom: targetZoom });
       }
     }
-  }, [activePhase, fitView, setCenter]);
+  }, [activePhase, fitView, setCenter, focusNext]);
 
   // 1. Contenedores de Otros Universos (fondo visual estático memoizado independientemente)
   const containerNodes = useMemo<Node[]>(() => {
@@ -206,10 +234,6 @@ const RoadmapCanvasContent: React.FC<RoadmapViewProps> = ({
         isDimmed = layout.era !== eraKey;
       }
 
-      if (showOnlyUnwatched && isWatched) {
-        isDimmed = true;
-      }
-
       return {
         id: item.id,
         type: 'roadmapNode' as const,
@@ -225,6 +249,7 @@ const RoadmapCanvasContent: React.FC<RoadmapViewProps> = ({
           isPrerequisite,
           isUnlock,
           isDimmed,
+          isNext: item.id === nextId,
           onToggleWatched: toggleWatched,
           onSelectNode: handleSelectNode,
         },
@@ -237,7 +262,7 @@ const RoadmapCanvasContent: React.FC<RoadmapViewProps> = ({
     allPredecessorsSet,
     allSuccessorsSet,
     activePhase,
-    showOnlyUnwatched,
+    nextId,
     toggleWatched,
     handleSelectNode,
   ]);
@@ -299,143 +324,49 @@ const RoadmapCanvasContent: React.FC<RoadmapViewProps> = ({
   }, [selectedNodeId, allPredecessorsSet, allSuccessorsSet, activePhase]);
 
   return (
-    <div className="relative w-full h-[calc(100vh-80px)] sm:h-[calc(100vh-100px)] min-h-[580px] rounded-3xl overflow-hidden border border-white/10 shadow-[0_24px_60px_rgba(0,0,0,0.85)] bg-[#07080F] flex flex-col">
-      {/* ─────────────────────────────────────────────────────────────
-          TOP FLOATING BAR: VOLVER AL DASHBOARD + FILTROS DE FASES + CENTRAR MAPA
-          ───────────────────────────────────────────────────────────── */}
-      <div className="absolute top-3 inset-x-3 sm:inset-x-6 z-40 flex items-center justify-between gap-2.5 sm:gap-3 pointer-events-auto">
-        {/* Botón Volver al Dashboard */}
-        <button
-          onClick={onBackToDashboard}
-          className="bg-[#0B0D19]/90 hover:bg-[#14172B] border border-white/15 text-zinc-200 hover:text-white font-display text-xs sm:text-sm font-semibold px-3.5 sm:px-4 py-2 rounded-full flex items-center gap-2 cursor-pointer shadow-lg transition-all active:scale-95 shrink-0"
-        >
-          <ArrowLeft className="w-4 h-4 text-[#00A8FF]" />
-          <span className="hidden sm:inline">Volver al Dashboard</span>
-          <span className="sm:hidden">Volver</span>
-        </button>
+    <div className="fixed inset-0 z-0 md:relative md:inset-auto md:z-auto w-full md:h-[calc(100vh-140px)] md:min-h-[620px] md:rounded-[28px] overflow-hidden md:border md:border-white/10 md:shadow-[0_24px_60px_rgba(0,0,0,0.85)] bg-[#07080F] flex flex-col">
+      {/* Cabecera flotante: título glass + localizar, y chips de fase (Figma · "Mapa del UCM") */}
+      <div className="absolute top-0 inset-x-0 z-40 pointer-events-none px-4 md:px-5 pt-[max(16px,env(safe-area-inset-top))] md:pt-5 flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-6">
+        <div className="pointer-events-auto glass-panel rounded-[26px] h-[60px] pl-5 pr-2 flex items-center justify-between gap-4 shadow-[0_12px_32px_rgba(0,0,0,0.5)] lg:w-[260px] shrink-0">
+          <h1 className="font-display font-bold text-[20px] text-white">Mapa del UCM</h1>
+          <button
+            type="button"
+            onClick={handleLocate}
+            aria-label={nextId ? 'Ir a la siguiente producción' : 'Centrar el mapa'}
+            title={nextId ? 'Ir a la siguiente producción' : 'Centrar el mapa'}
+            className="glass-btn w-11 h-11 rounded-full flex items-center justify-center text-white cursor-pointer active:scale-95 transition-transform"
+          >
+            <LocateFixed className="w-5 h-5" />
+          </button>
+        </div>
 
-        {/* Desktop: Filtros de Fases (Barra horizontal con píldoras) */}
-        <div className="hidden sm:flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar bg-[#0A0B14]/92 backdrop-blur-xl border border-white/10 px-2 py-1.5 rounded-full shadow-2xl shrink min-w-0">
+        <div className="pointer-events-auto flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 lg:flex-1 lg:justify-center xl:flex-none xl:absolute xl:left-1/2 xl:-translate-x-1/2 xl:top-5 xl:h-[60px] xl:items-center">
           {PHASE_FILTERS.map((phase) => {
             const isActive = activePhase === phase.id;
             return (
               <button
                 key={phase.id}
+                type="button"
+                ref={isActive ? activeChipRef : undefined}
                 onClick={() => handleSelectPhase(phase.id)}
-                className={`px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-1.5 ${
-                  isActive
-                    ? 'bg-white/20 text-white border border-white/40 shadow-[0_0_14px_rgba(255,255,255,0.25)]'
-                    : 'text-zinc-400 hover:text-white hover:bg-white/5 border border-transparent'
-                }`}
+                aria-pressed={isActive}
                 title={phase.saga}
+                className={`h-[34px] px-3.5 rounded-full shrink-0 flex items-center gap-2 font-display text-[13px] cursor-pointer transition-colors ${
+                  isActive ? 'glass-chip-active font-bold' : 'glass-panel text-white/80 font-semibold hover:text-white'
+                }`}
               >
                 <span
                   className="w-2 h-2 rounded-full shrink-0"
-                  style={{ backgroundColor: phase.color }}
+                  style={{ backgroundColor: phase.id === 'all' ? (isActive ? '#12131A' : '#FFFFFF') : phase.color }}
                 />
-                <span>{phase.label}</span>
+                {phase.id === 'all' ? 'Todas' : phase.label}
               </button>
             );
           })}
         </div>
-
-        {/* Móvil: Selector desplegable de Fases */}
-        <div className="relative sm:hidden">
-          <button
-            type="button"
-            onClick={() => setIsPhaseDropdownOpen((prev) => !prev)}
-            className="bg-[#0A0B14]/95 hover:bg-[#121424] active:scale-95 border border-white/20 text-white text-xs font-semibold px-3 py-2 rounded-full flex items-center gap-1.5 cursor-pointer shadow-xl transition-all"
-            aria-expanded={isPhaseDropdownOpen}
-          >
-            <span
-              className="w-2 h-2 rounded-full shrink-0"
-              style={{
-                backgroundColor: currentPhaseMeta.color,
-                boxShadow: `0 0 6px ${currentPhaseMeta.color}`,
-              }}
-            />
-            <span className="truncate max-w-[105px]">{currentPhaseMeta.label}</span>
-            <ChevronDown
-              className={`w-3.5 h-3.5 text-zinc-400 transition-transform duration-200 shrink-0 ${
-                isPhaseDropdownOpen ? 'rotate-180 text-white' : ''
-              }`}
-            />
-          </button>
-
-          {/* Menú desplegable */}
-          {isPhaseDropdownOpen && (
-            <>
-              {/* Capa invisible para cerrar al hacer clic afuera (sin oscurecer ni crear cartel) */}
-              <div
-                className="fixed inset-0 z-40 bg-transparent"
-                onClick={() => setIsPhaseDropdownOpen(false)}
-              />
-
-              <div className="absolute top-full mt-1.5 left-0 min-w-[145px] w-full bg-[#0A0B14]/98 backdrop-blur-xl border border-white/15 rounded-2xl shadow-[0_16px_36px_rgba(0,0,0,0.9)] p-1 z-50 flex flex-col gap-0.5 animate-in fade-in slide-in-from-top-1 duration-150">
-                {PHASE_FILTERS.map((phase) => {
-                  const isActive = activePhase === phase.id;
-                  return (
-                    <button
-                      key={phase.id}
-                      type="button"
-                      onClick={() => {
-                        handleSelectPhase(phase.id);
-                        setIsPhaseDropdownOpen(false);
-                      }}
-                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-2 cursor-pointer ${
-                        isActive
-                          ? 'bg-white/15 text-white font-semibold'
-                          : 'text-zinc-300 hover:text-white hover:bg-white/5 active:bg-white/10'
-                      }`}
-                    >
-                      <span
-                        className="w-2 h-2 rounded-full shrink-0"
-                        style={{
-                          backgroundColor: phase.color,
-                          boxShadow: isActive ? `0 0 6px ${phase.color}` : undefined,
-                        }}
-                      />
-                      <span className="truncate flex-1">{phase.label}</span>
-                      {isActive && (
-                        <Check className="w-3.5 h-3.5 text-cyan-400 shrink-0 ml-1" />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </>
-          )}
-        </div>
-
-        {/* Controles del Lado Derecho: Solo Pendientes + Centrar Mapa */}
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={() => setShowOnlyUnwatched((prev) => !prev)}
-            className={`px-3 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all border ${
-              showOnlyUnwatched
-                ? 'bg-amber-500/20 text-amber-300 border-amber-400/50 shadow-[0_0_12px_rgba(245,158,11,0.25)]'
-                : 'text-zinc-400 hover:text-zinc-200 bg-[#0B0D19]/90 border-white/15'
-            }`}
-            title="Ocultar producciones ya vistas"
-          >
-            <Filter className="w-3.5 h-3.5" />
-            <span className="hidden xl:inline">Solo pendientes</span>
-          </button>
-
-          <button
-            onClick={handleResetView}
-            className="bg-[#0B0D19]/90 hover:bg-[#14172B] border border-white/15 text-zinc-300 hover:text-white text-xs font-semibold px-3.5 py-2 rounded-full flex items-center gap-1.5 cursor-pointer shadow-lg transition-all active:scale-95"
-            title="Centrar todo el mapa"
-          >
-            <Compass className="w-4 h-4 text-emerald-400" />
-            <span className="hidden sm:inline">Centrar Mapa</span>
-          </button>
-        </div>
       </div>
 
-      {/* ─────────────────────────────────────────────────────────────
-          CANVAS INTERACTIVO DE GRAFO (REACT FLOW)
-          ───────────────────────────────────────────────────────────── */}
+      {/* Lienzo del mapa */}
       <div className="flex-1 w-full h-full">
         <ReactFlow
           nodes={nodes}
@@ -443,6 +374,7 @@ const RoadmapCanvasContent: React.FC<RoadmapViewProps> = ({
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
           onPaneClick={handlePaneClick}
+          onInit={() => setFlowReady(true)}
           defaultViewport={defaultViewport}
           minZoom={0.08}
           maxZoom={1.75}
@@ -455,21 +387,9 @@ const RoadmapCanvasContent: React.FC<RoadmapViewProps> = ({
           proOptions={{ hideAttribution: true }}
           fitViewOptions={{ padding: 0.2 }}
         >
-          {/* Fondo Cósmico Estrellado / Cuadrícula Sutil */}
-          <Background
-            color="#1F2338"
-            gap={44}
-            size={1.6}
-            variant={BackgroundVariant.Dots}
-            className="opacity-70"
-          />
+          <Background color="#1F2338" gap={44} size={1.6} variant={BackgroundVariant.Dots} className="opacity-70" />
         </ReactFlow>
       </div>
-
-      {/* ─────────────────────────────────────────────────────────────
-          CONTROLES FLOTANTES HUD (MINIMALISTAS)
-          ───────────────────────────────────────────────────────────── */}
-      <RoadmapControls />
     </div>
   );
 };
