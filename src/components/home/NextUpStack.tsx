@@ -1,5 +1,5 @@
-import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useRef } from 'react';
+import { motion, AnimatePresence, PanInfo } from 'framer-motion';
 import { Check, ChevronDown, ChevronUp, Play, Trophy } from 'lucide-react';
 import { MCUItem } from '../../types/mcu';
 import { HORIZONTAL_POSTERS } from '../../data/horizontalPosters';
@@ -51,6 +51,25 @@ export const NextUpStack: React.FC<NextUpStackProps> = ({
   onNavigateUpcoming,
 }) => {
   const current = list[index];
+
+  // Dirección del último cambio (1 = adelante, -1 = atrás) para animar en el sentido correcto
+  const lastIndex = useRef(index);
+  const direction = useRef(1);
+  if (index !== lastIndex.current) {
+    direction.current = index > lastIndex.current ? 1 : -1;
+    lastIndex.current = index;
+  }
+  // Evita que el swipe dispare la apertura del detalle
+  const dragged = useRef(false);
+
+  const goPrev = () => index > 0 && onChangeIndex(index - 1);
+  const goNext = () => index < list.length - 1 && onChangeIndex(index + 1);
+
+  const handleDragEnd = (_: unknown, info: PanInfo) => {
+    const { offset, velocity } = info;
+    if (offset.x < -60 || velocity.x < -400) goNext();
+    else if (offset.x > 60 || velocity.x > 400) goPrev();
+  };
 
   if (!current) {
     return (
@@ -105,14 +124,34 @@ export const NextUpStack: React.FC<NextUpStackProps> = ({
       ))}
 
       {/* Tarjeta principal */}
-      <AnimatePresence mode="popLayout" initial={false}>
+      <AnimatePresence mode="popLayout" initial={false} custom={direction.current}>
         <motion.div
           key={current.id}
-          initial={{ opacity: 0, y: -24, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 30, scale: 0.97 }}
+          custom={direction.current}
+          variants={{
+            enter: (dir: number) => ({ opacity: 0, y: dir > 0 ? -24 : 30, scale: 0.97 }),
+            center: { opacity: 1, y: 0, x: 0, scale: 1 },
+            exit: (dir: number) => ({ opacity: 0, y: dir > 0 ? 30 : -24, scale: 0.97 }),
+          }}
+          initial="enter"
+          animate="center"
+          exit="exit"
           transition={{ duration: 0.35, ease: [0.25, 1, 0.4, 1] }}
-          onClick={() => onOpenDetail(current)}
+          drag={list.length > 1 ? 'x' : false}
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.35}
+          dragSnapToOrigin
+          onDragStart={() => {
+            dragged.current = true;
+          }}
+          onDragEnd={handleDragEnd}
+          onPointerDown={() => {
+            dragged.current = false;
+          }}
+          onClick={() => {
+            if (dragged.current) return;
+            onOpenDetail(current);
+          }}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
@@ -147,6 +186,33 @@ export const NextUpStack: React.FC<NextUpStackProps> = ({
               className="absolute top-4 left-4 lg:top-6 lg:left-10 bg-white font-sans font-bold text-[9px] lg:text-[13px] px-2.5 lg:px-3 py-[5px] lg:py-1.5 rounded-full">
               {PRIORITY_LABEL[current.prioridad]}
             </span>
+          )}
+
+          {/* Flechas (móvil/tablet) */}
+          {list.length > 1 && (
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="lg:hidden absolute top-3 right-3 z-20 flex items-center gap-2"
+            >
+              <button
+                type="button"
+                aria-label="Producción anterior"
+                disabled={index === 0}
+                onClick={goPrev}
+                className="glass-btn w-10 h-10 rounded-full flex items-center justify-center text-white cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+              >
+                <ChevronDown className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Siguiente producción"
+                disabled={index >= list.length - 1}
+                onClick={goNext}
+                className="glass-btn w-10 h-10 rounded-full flex items-center justify-center text-white cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+              >
+                <ChevronUp className="w-5 h-5" />
+              </button>
+            </div>
           )}
 
           {/* Flechas (escritorio) */}
