@@ -2008,6 +2008,7 @@ const RAW_PRODUCTIONS: MCUItem[] = [
     "duracion": "Por anunciar",
     "personajePrincipal": "Visión Blanco",
     "colorAcento": "#607D8B",
+    "urlOficial": "https://www.disneyplus.com/es-ar/browse/entity-8744ec55-8d14-4631-99b4-c889a2d6013f",
     "prioridad": "esencial"
   },
   {
