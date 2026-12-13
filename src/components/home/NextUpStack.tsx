@@ -1,0 +1,227 @@
+import React from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Check, ChevronDown, ChevronUp, Play, Trophy } from 'lucide-react';
+import { MCUItem } from '../../types/mcu';
+import { HORIZONTAL_POSTERS } from '../../data/horizontalPosters';
+import { getPlatformInfo } from '../../utils/platformHelper';
+
+interface NextUpStackProps {
+  list: MCUItem[];
+  index: number;
+  onChangeIndex: (index: number) => void;
+  onMarkWatched: (item: MCUItem) => void;
+  onOpenDetail: (item: MCUItem) => void;
+  onNavigateUpcoming: () => void;
+}
+
+const PRIORITY_LABEL: Record<string, string> = {
+  esencial: 'Esencial',
+  recomendada: 'Recomendada',
+  complementaria: 'Complementaria',
+  opcional: 'Opcional',
+};
+
+/** Colores por prioridad (los mismos del punto de prioridad del catálogo). */
+const PRIORITY_THEME: Record<string, { accent: string; mid: string; end: string }> = {
+  esencial: { accent: '#EF4444', mid: 'rgba(168,21,28,0.78)', end: '#C81D25' },
+  recomendada: { accent: '#10B981', mid: 'rgba(4,120,87,0.78)', end: '#059669' },
+  complementaria: { accent: '#F59E0B', mid: 'rgba(180,83,9,0.78)', end: '#D97706' },
+  opcional: { accent: '#A1A1AA', mid: 'rgba(63,63,70,0.8)', end: '#52525B' },
+};
+const priorityTheme = (item: MCUItem) => PRIORITY_THEME[item.prioridad ?? ''] ?? PRIORITY_THEME.esencial;
+
+const TYPE_LABEL: Record<string, string> = { movie: 'Película', series: 'Serie', special: 'Especial' };
+
+const horizontalPoster = (item: MCUItem) =>
+  item.urlPosterHorizontal || HORIZONTAL_POSTERS[item.id] || item.urlPoster;
+
+const metaLine = (item: MCUItem) =>
+  [TYPE_LABEL[item.tipo], item.duracion, item.anioLanzamiento, item.fase].filter(Boolean).join(' · ');
+
+/**
+ * "Siguiente en tu lista": la producción actual en una tarjeta grande y las dos
+ * siguientes asomando por detrás como un mazo apilado (Figma · carrusel apilado).
+ */
+export const NextUpStack: React.FC<NextUpStackProps> = ({
+  list,
+  index,
+  onChangeIndex,
+  onMarkWatched,
+  onOpenDetail,
+  onNavigateUpcoming,
+}) => {
+  const current = list[index];
+
+  if (!current) {
+    return (
+      <div className="tactile-bento-card rounded-[26px] p-6 flex flex-col items-center justify-center text-center min-h-[268px] lg:h-full border-amber-500/40">
+        <Trophy className="w-9 h-9 text-amber-400 mb-2 drop-shadow-[0_0_10px_rgba(245,200,66,0.5)]" />
+        <h3 className="font-display text-xl font-bold text-white">¡Multiverso al 100%!</h3>
+        <p className="text-sm text-zinc-300 mt-1">Completaste todas las producciones disponibles.</p>
+        <button
+          onClick={onNavigateUpcoming}
+          className="mt-4 bg-white text-[#12131A] font-sans font-bold text-sm px-5 py-2.5 rounded-full cursor-pointer active:scale-95 transition-transform"
+        >
+          Ver próximos estrenos
+        </button>
+      </div>
+    );
+  }
+
+  // Las dos siguientes, de la más lejana (arriba) a la más cercana
+  const peeks = [list[index + 2], list[index + 1]]
+    .map((item, i) => ({ item, offset: 2 - i }))
+    .filter((p): p is { item: MCUItem; offset: number } => Boolean(p.item));
+
+  const platform = getPlatformInfo(current.urlOficial, current);
+
+  return (
+    <div className="relative pt-[76px] lg:pt-20 h-full flex flex-col">
+      {/* Tarjetas que asoman detrás */}
+      {peeks.map(({ item, offset }) => (
+        <button
+          key={item.id}
+          type="button"
+          onClick={() => onChangeIndex(index + offset)}
+          title={`Ir a ${item.titulo}`}
+          className={`absolute h-[120px] rounded-3xl overflow-hidden border border-white/[0.14] text-left cursor-pointer transition-transform duration-300 hover:-translate-y-1 ${
+            offset === 2
+              ? 'top-0 inset-x-6 lg:left-14 lg:right-14'
+              : 'top-[38px] lg:top-10 inset-x-3 lg:left-7 lg:right-7'
+          }`}
+        >
+          <img src={horizontalPoster(item)} alt="" className="absolute inset-0 w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0D0E17]/55 to-[#0D0E17]/90" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `linear-gradient(90deg, ${priorityTheme(item).accent}8C 0%, ${priorityTheme(item).accent}1A 55%, transparent 100%)`,
+            }}
+          />
+          <span className="absolute top-[11px] inset-x-4 lg:inset-x-6 font-sans lg:font-display font-bold lg:font-semibold text-[13px] lg:text-[15px] text-white truncate">
+            {item.titulo}
+          </span>
+        </button>
+      ))}
+
+      {/* Tarjeta principal */}
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.div
+          key={current.id}
+          initial={{ opacity: 0, y: -24, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 30, scale: 0.97 }}
+          transition={{ duration: 0.35, ease: [0.25, 1, 0.4, 1] }}
+          onClick={() => onOpenDetail(current)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onOpenDetail(current);
+            }
+          }}
+          className="relative z-10 flex-1 min-h-[268px] md:min-h-[258px] lg:min-h-[400px] rounded-[26px] lg:rounded-[30px] overflow-hidden cursor-pointer shadow-[0_18px_40px_-10px_rgba(0,0,0,0.7)] border border-white/10 group/hero"
+        >
+          <img
+            src={horizontalPoster(current)}
+            alt={current.titulo}
+            className="absolute inset-0 w-full h-full object-cover object-[70%_center] transition-transform duration-700 group-hover/hero:scale-105"
+            onError={(e) => {
+              if (e.currentTarget.src !== current.urlPoster) e.currentTarget.src = current.urlPoster;
+            }}
+          />
+          {/* Degradado según la prioridad */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0) 30%, ${priorityTheme(current).mid} 82%, ${priorityTheme(current).end} 100%)`,
+            }}
+          />
+          <div className="absolute inset-0 hidden lg:block bg-gradient-to-r from-black/55 via-black/10 to-transparent" />
+
+          {/* Prioridad */}
+          {current.prioridad && (
+            <span
+              style={{ color: priorityTheme(current).end }}
+              className="absolute top-4 left-4 lg:top-6 lg:left-10 bg-white font-sans font-bold text-[9px] lg:text-[13px] px-2.5 lg:px-3 py-[5px] lg:py-1.5 rounded-full">
+              {PRIORITY_LABEL[current.prioridad]}
+            </span>
+          )}
+
+          {/* Flechas (escritorio) */}
+          {list.length > 1 && (
+            <div className="hidden lg:flex absolute right-6 top-1/2 -translate-y-1/2 flex-col gap-3 z-20">
+              <button
+                type="button"
+                aria-label="Producción anterior"
+                disabled={index === 0}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onChangeIndex(index - 1);
+                }}
+                className="glass-btn w-11 h-11 rounded-full flex items-center justify-center text-white cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+              >
+                <ChevronUp className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Siguiente producción"
+                disabled={index >= list.length - 1}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onChangeIndex(index + 1);
+                }}
+                className="glass-btn w-11 h-11 rounded-full flex items-center justify-center text-white cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+              >
+                <ChevronDown className="w-5 h-5" />
+              </button>
+            </div>
+          )}
+
+          {/* Contenido */}
+          <div className="absolute inset-x-4 bottom-4 lg:inset-x-10 lg:bottom-9">
+            <h3 className="font-display font-extrabold text-white text-[30px] lg:text-[56px] leading-[1.05] tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)] line-clamp-2">
+              {current.titulo}
+            </h3>
+            <p className="mt-1 lg:mt-3 font-sans lg:font-display font-bold lg:font-medium text-[10.5px] lg:text-base text-white/85">
+              {metaLine(current)}
+            </p>
+            {current.resumen && (
+              <p className="hidden lg:block mt-2 max-w-[420px] xl:max-w-[440px] font-sans text-[13px] leading-[1.35] text-white/80 line-clamp-2">
+                {current.resumen}
+              </p>
+            )}
+
+            <div className="mt-2.5 lg:mt-5 flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onMarkWatched(current);
+                }}
+                className="h-[50px] pl-[26px] pr-6 rounded-full bg-white text-[#12131A] flex items-center gap-2 font-sans font-bold text-[15px] shadow-[0_8px_16px_rgba(0,0,0,0.35)] cursor-pointer active:scale-95 transition-transform"
+              >
+                <Check className="w-[18px] h-[18px]" style={{ color: priorityTheme(current).end }} strokeWidth={3} />
+                Marcar como vista
+              </button>
+              {!platform.inTheaters && (
+                <a
+                  href={platform.watchUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  title={platform.tooltip}
+                  aria-label={platform.tooltip}
+                  className="w-[50px] h-[50px] rounded-full flex items-center justify-center bg-white/[0.18] border border-white/40 backdrop-blur-xl text-white active:scale-95 transition-transform"
+                >
+                  <Play className="w-[18px] h-[18px] fill-white" />
+                </a>
+              )}
+            </div>
+          </div>
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+};
