@@ -6,6 +6,8 @@ interface LiteYouTubeEmbedProps {
   title: string;
   className?: string;
   customThumbnail?: string;
+  /** Rediseño glass: botón de play blanco translúcido y sin banda de título */
+  variant?: 'default' | 'glass';
 }
 
 export const LiteYouTubeEmbed: React.FC<LiteYouTubeEmbedProps> = React.memo(({
@@ -13,7 +15,9 @@ export const LiteYouTubeEmbed: React.FC<LiteYouTubeEmbedProps> = React.memo(({
   title,
   className = '',
   customThumbnail,
+  variant = 'default',
 }) => {
+  const isGlass = variant === 'glass';
   const [isPlaying, setIsPlaying] = useState(false);
 
   // Fallback to high quality YouTube thumbnail if not provided
@@ -53,25 +57,27 @@ export const LiteYouTubeEmbed: React.FC<LiteYouTubeEmbedProps> = React.memo(({
         src={thumbnailUrl}
         alt={title}
         loading="lazy"
-        className="w-full h-full object-cover group-hover/video:scale-105 transition-transform duration-700 ease-out opacity-85 group-hover/video:opacity-95"
+        className={`w-full h-full object-cover group-hover/video:scale-105 transition-transform duration-700 ease-out ${isGlass ? '' : 'opacity-85 group-hover/video:opacity-95'}`}
       />
 
       {/* Dark Ambient Vignette Scrim */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/40 pointer-events-none" />
+      <div className={`absolute inset-0 pointer-events-none ${isGlass ? 'bg-gradient-to-t from-black/30 to-transparent' : 'bg-gradient-to-t from-black/80 via-black/30 to-black/40'}`} />
 
       {/* Center Tactical Glass Play Button */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-emerald-500/20 backdrop-blur-md border border-emerald-400/50 flex items-center justify-center text-white shadow-[0_0_25px_rgba(16,185,129,0.4)] group-hover/video:scale-110 group-hover/video:bg-emerald-500/35 group-hover/video:border-emerald-300 transition-all duration-300">
+        <div className={isGlass ? 'w-14 h-14 sm:w-16 sm:h-16 rounded-full glass-btn flex items-center justify-center text-white group-hover/video:scale-110 transition-transform duration-300' : 'w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-emerald-500/20 backdrop-blur-md border border-emerald-400/50 flex items-center justify-center text-white shadow-[0_0_25px_rgba(16,185,129,0.4)] group-hover/video:scale-110 group-hover/video:bg-emerald-500/35 group-hover/video:border-emerald-300 transition-all duration-300'}>
           <Play className="w-6 h-6 sm:w-7 sm:h-7 fill-white text-white ml-0.5" />
         </div>
       </div>
 
       {/* Video Title Banner on Bottom */}
+      {!isGlass && (
       <div className="absolute bottom-0 inset-x-0 p-3 sm:p-4 bg-gradient-to-t from-black/90 via-black/60 to-transparent pointer-events-none">
         <p className="font-display text-xs sm:text-sm font-semibold text-white/90 truncate drop-shadow-md">
           {title}
         </p>
       </div>
+      )}
     </div>
   );
 });

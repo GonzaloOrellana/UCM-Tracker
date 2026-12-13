@@ -36,7 +36,7 @@ export const ScrollToTopButton: React.FC = () => {
           onClick={scrollToTop}
           title="Volver arriba"
           aria-label="Volver arriba"
-          className="fixed bottom-6 right-6 z-40 p-3 rounded-full bg-[#1e2238]/85 hover:bg-[#C81D25] text-white border border-white/20 shadow-2xl backdrop-blur-md cursor-pointer transition-all duration-200 group active:scale-95 flex items-center justify-center"
+          className="fixed bottom-[96px] md:bottom-6 right-5 md:right-6 z-40 p-3 rounded-full glass-btn text-white shadow-2xl cursor-pointer transition-all duration-200 group active:scale-95 flex items-center justify-center"
         >
           <ChevronUp className="w-5 h-5 group-hover:-translate-y-0.5 transition-transform duration-200 stroke-[2.5]" />
         </motion.button>

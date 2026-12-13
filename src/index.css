@@ -714,3 +714,97 @@
 .react-flow__handle {
   border-radius: 9999px !important;
 }
+/* ──────────────────────────────────────────────────────────
+   REDISEÑO GLASS (Figma · "Rediseño · App mobile")
+   Piezas compartidas: paneles, botones, chips y pósters.
+   ────────────────────────────────────────────────────────── */
+
+/* Panel glass oscuro (barra de navegación, buscador, selectores) */
+.glass-panel {
+  background-color: rgba(22, 24, 38, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+/* Tarjeta glass (contenedores de contenido) */
+.glass-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.03) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Botón glass claro (circular o pill): volver, centrar, abrir */
+.glass-btn {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.glass-btn:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%);
+}
+
+/* Estado activo glass (pestaña seleccionada) */
+.glass-active {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Botón flotante de la barra inferior (celular) */
+.glass-dock-btn {
+  background-color: rgba(22, 24, 38, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow:
+    0 10px 24px -4px rgba(0, 0, 0, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.25);
+}
+.glass-dock-btn-active {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.12) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow:
+    0 10px 24px -4px rgba(0, 0, 0, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.25);
+}
+
+/* Chips de filtro */
+.glass-chip {
+  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.glass-chip-active {
+  background-color: #ffffff;
+  border: 1px solid #ffffff;
+  color: #12131a;
+}
+
+/* Póster visto: blanco y negro, sin check */
+.poster-watched {
+  filter: grayscale(1) brightness(0.8);
+}
+
+/* Degradado inferior detrás de la barra de navegación del celular */
+.dock-fade {
+  background: linear-gradient(180deg, rgba(5, 6, 10, 0) 0%, rgba(5, 6, 10, 0.85) 70%, rgba(5, 6, 10, 0.95) 100%);
+}
+
+/* Panel del Inicio que solo es tarjeta desde tablet (en celular va sin caja) */
+@media (min-width: 768px) {
+  .home-panel {
+    background: linear-gradient(180deg, rgba(22, 24, 38, 0.94) 0%, rgba(13, 14, 23, 0.96) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  }
+}
+
+/* Carruseles horizontales sin barra de scroll visible */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+

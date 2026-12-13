@@ -20,7 +20,7 @@ export const TermsOfServiceView: React.FC = () => {
           className="inline-flex items-center gap-2 px-3.5 py-2 bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl text-xs font-medium text-white transition-all cursor-pointer shadow-sm"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Volver al Dashboard</span>
+          <span>Volver al Inicio</span>
         </button>
 
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/20 border border-red-500/30 text-red-300 text-xs font-medium">

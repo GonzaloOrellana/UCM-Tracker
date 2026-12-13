@@ -1,6 +1,7 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { MCUProvider, useMCU } from './context/MCUContext';
 import { Topbar } from './components/Topbar';
+import { MobileTabBar } from './components/MobileTabBar';
 import { LoginView } from './views/LoginView';
 import { DashboardView } from './views/DashboardView';
 
@@ -160,18 +161,10 @@ const TrackerMainApp: React.FC = () => {
           currentView === 'doomsday'
             ? 'bg-black text-white'
             : 'bg-crextio-dashboard-gradient text-white'
-        } font-sans flex flex-col items-center px-3.5 py-3 sm:p-6 lg:px-6 lg:py-3 xl:px-8 xl:py-4 pb-12 sm:pb-6 lg:pb-3 xl:pb-4 transition-colors duration-500 ${
-          currentView === 'dashboard'
-            ? 'lg:min-h-screen [@media(min-width:1024px)_and_(min-height:820px)]:h-screen [@media(min-width:1024px)_and_(min-height:820px)]:max-h-screen [@media(min-width:1024px)_and_(min-height:820px)]:overflow-hidden'
-            : ''
-        }`}
+        } font-sans flex flex-col items-center px-5 py-3 sm:p-6 lg:px-6 lg:py-3 xl:px-8 xl:py-4 pb-28 md:pb-6 lg:pb-3 xl:pb-4 transition-colors duration-500`}
       >
         <div
-          className={`w-full max-w-[1580px] flex-1 flex flex-col space-y-2.5 sm:space-y-3.5 xl:space-y-4 ${
-            currentView === 'dashboard'
-              ? 'min-h-0 [@media(min-width:1024px)_and_(min-height:820px)]:h-full'
-              : ''
-          }`}
+          className="w-full max-w-[1580px] flex-1 flex flex-col space-y-2.5 sm:space-y-3.5 xl:space-y-4"
         >
           {/* Topbar Horizontal Navigation */}
           <Topbar
@@ -179,10 +172,11 @@ const TrackerMainApp: React.FC = () => {
             onSelectView={(view) => setCurrentView(view)}
             onOpenSettingsModal={() => setCurrentView('profile')}
             onExitGuestMode={handleExitGuest}
+            hideOnMobile={['dashboard', 'catalog', 'movies', 'series', 'specials', 'roadmap', 'doomsday', 'profile'].includes(currentView)}
           />
 
           {/* Active View Router Content */}
-          <main className={currentView === 'dashboard' ? 'flex-1 min-h-0 flex flex-col' : 'flex-1'} key={currentView}>
+          <main className="flex-1" key={currentView}>
             <Suspense
               fallback={
                 <div className="flex-1 flex items-center justify-center py-20">
@@ -196,9 +190,10 @@ const TrackerMainApp: React.FC = () => {
                 />
               )}
 
-              {(currentView === 'movies' || currentView === 'series' || currentView === 'specials') && (
+              {(currentView === 'catalog' || currentView === 'movies' || currentView === 'series' || currentView === 'specials') && (
                 <LibraryView
                   view={currentView}
+                  onSelectView={(v) => setCurrentView(v)}
                 />
               )}
 
@@ -207,7 +202,7 @@ const TrackerMainApp: React.FC = () => {
               )}
 
               {currentView === 'profile' && (
-                <ProfileView onExitGuestMode={handleExitGuest} />
+                <ProfileView onExitGuestMode={handleExitGuest} onNavigate={(v) => setCurrentView(v)} />
               )}
 
               {currentView === 'privacy' && (
@@ -240,6 +235,12 @@ const TrackerMainApp: React.FC = () => {
         </div>
 
       </div>
+
+      {/* Barra de navegación inferior (solo celular) */}
+      <MobileTabBar
+        currentView={currentView}
+        onSelectView={(view) => setCurrentView(view)}
+      />
 
       {/* Floating Modals & Cookie Banner */}
       <DetailModal
