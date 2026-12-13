@@ -76,7 +76,20 @@ export const calculateDoomsdayCountdown = (targetDate: Date = TARGET_DATE): Coun
   };
 };
 
-export const DoomsdayCountdown: React.FC = () => {
+interface DoomsdayCountdownProps {
+  /** Versión chica para tarjetas (cartelera de Estrenos): mismo diseño, sin la línea de copyright. */
+  compact?: boolean;
+}
+
+const UNITS: { key: keyof Omit<CountdownTime, 'isExpired'>; label: string; short: string }[] = [
+  { key: 'months', label: 'Meses', short: 'Mes' },
+  { key: 'days', label: 'Días', short: 'Días' },
+  { key: 'hours', label: 'Horas', short: 'Hrs' },
+  { key: 'minutes', label: 'Minutos', short: 'Min' },
+  { key: 'seconds', label: 'Segundos', short: 'Seg' },
+];
+
+export const DoomsdayCountdown: React.FC<DoomsdayCountdownProps> = ({ compact = false }) => {
   const [timeLeft, setTimeLeft] = useState<CountdownTime>(() => calculateDoomsdayCountdown(TARGET_DATE));
 
   useEffect(() => {
@@ -86,6 +99,32 @@ export const DoomsdayCountdown: React.FC = () => {
     return () => clearInterval(interval);
   }, []);
 
+  if (compact) {
+    return (
+      <div
+        role="timer"
+        aria-label={`Faltan ${timeLeft.months} meses, ${timeLeft.days} días, ${timeLeft.hours} horas y ${timeLeft.minutes} minutos para Avengers: Doomsday`}
+        className="relative flex items-start gap-[3px] sm:gap-1 select-none"
+      >
+        {UNITS.map((u, i) => (
+          <React.Fragment key={u.key}>
+            {i > 0 && (
+              <span className="font-display text-sm sm:text-base font-light leading-none text-emerald-400/40">:</span>
+            )}
+            <div className="flex min-w-[22px] sm:min-w-[26px] flex-col items-center">
+              <span className="font-display text-sm sm:text-base font-bold leading-none tracking-wide text-white tabular-nums drop-shadow-[0_0_10px_rgba(255,255,255,0.35)]">
+                {timeLeft[u.key]}
+              </span>
+              <span className="mt-1 font-display text-[7px] sm:text-[8px] font-semibold uppercase leading-none tracking-[0.12em] text-zinc-400">
+                {u.short}
+              </span>
+            </div>
+          </React.Fragment>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className="relative w-full flex flex-col items-center justify-center pt-1 pb-3 sm:pb-4 select-none">
       {/* Subtle Emerald Ambient Glow behind the countdown */}
@@ -93,75 +132,23 @@ export const DoomsdayCountdown: React.FC = () => {
 
       {/* Main Countdown Row with Numbers & Colons */}
       <div className="flex items-start justify-center gap-1.5 sm:gap-3 md:gap-4 lg:gap-6">
-        {/* MESES */}
-        <div className="flex flex-col items-center min-w-[42px] sm:min-w-[56px] md:min-w-[70px]">
-          <span className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white tracking-wider drop-shadow-[0_0_16px_rgba(255,255,255,0.35)] tabular-nums">
-            {timeLeft.months}
-          </span>
-          <span className="text-[9px] sm:text-[10px] md:text-xs font-semibold text-zinc-400 tracking-[0.22em] sm:tracking-[0.28em] uppercase font-display mt-1 sm:mt-1.5">
-            Meses
-          </span>
-        </div>
-
-        {/* Separator */}
-        <span className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-light text-emerald-400/40 select-none pt-0.5 sm:pt-1 font-display">
-          :
-        </span>
-
-        {/* DÍAS */}
-        <div className="flex flex-col items-center min-w-[42px] sm:min-w-[56px] md:min-w-[70px]">
-          <span className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white tracking-wider drop-shadow-[0_0_16px_rgba(255,255,255,0.35)] tabular-nums">
-            {timeLeft.days}
-          </span>
-          <span className="text-[9px] sm:text-[10px] md:text-xs font-semibold text-zinc-400 tracking-[0.22em] sm:tracking-[0.28em] uppercase font-display mt-1 sm:mt-1.5">
-            Días
-          </span>
-        </div>
-
-        {/* Separator */}
-        <span className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-light text-emerald-400/40 select-none pt-0.5 sm:pt-1 font-display">
-          :
-        </span>
-
-        {/* HORAS */}
-        <div className="flex flex-col items-center min-w-[42px] sm:min-w-[56px] md:min-w-[70px]">
-          <span className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white tracking-wider drop-shadow-[0_0_16px_rgba(255,255,255,0.35)] tabular-nums">
-            {timeLeft.hours}
-          </span>
-          <span className="text-[9px] sm:text-[10px] md:text-xs font-semibold text-zinc-400 tracking-[0.22em] sm:tracking-[0.28em] uppercase font-display mt-1 sm:mt-1.5">
-            Horas
-          </span>
-        </div>
-
-        {/* Separator */}
-        <span className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-light text-emerald-400/40 select-none pt-0.5 sm:pt-1 font-display">
-          :
-        </span>
-
-        {/* MINUTOS */}
-        <div className="flex flex-col items-center min-w-[42px] sm:min-w-[56px] md:min-w-[70px]">
-          <span className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white tracking-wider drop-shadow-[0_0_16px_rgba(255,255,255,0.35)] tabular-nums">
-            {timeLeft.minutes}
-          </span>
-          <span className="text-[9px] sm:text-[10px] md:text-xs font-semibold text-zinc-400 tracking-[0.22em] sm:tracking-[0.28em] uppercase font-display mt-1 sm:mt-1.5">
-            Minutos
-          </span>
-        </div>
-
-        {/* Separator */}
-        <span className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-light text-emerald-400/40 select-none pt-0.5 sm:pt-1 font-display">
-          :
-        </span>
-
-        {/* SEGUNDOS */}
-        <div className="flex flex-col items-center min-w-[42px] sm:min-w-[56px] md:min-w-[70px]">
-          <span className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white tracking-wider drop-shadow-[0_0_16px_rgba(255,255,255,0.35)] tabular-nums">
-            {timeLeft.seconds}
-          </span>
-          <span className="text-[9px] sm:text-[10px] md:text-xs font-semibold text-zinc-400 tracking-[0.22em] sm:tracking-[0.28em] uppercase font-display mt-1 sm:mt-1.5">
-            Segundos
-          </span>
-        </div>
+        {UNITS.map((u, i) => (
+          <React.Fragment key={u.key}>
+            {i > 0 && (
+              <span className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-light text-emerald-400/40 select-none pt-0.5 sm:pt-1 font-display">
+                :
+              </span>
+            )}
+            <div className="flex flex-col items-center min-w-[42px] sm:min-w-[56px] md:min-w-[70px]">
+              <span className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white tracking-wider drop-shadow-[0_0_16px_rgba(255,255,255,0.35)] tabular-nums">
+                {timeLeft[u.key]}
+              </span>
+              <span className="text-[9px] sm:text-[10px] md:text-xs font-semibold text-zinc-400 tracking-[0.22em] sm:tracking-[0.28em] uppercase font-display mt-1 sm:mt-1.5">
+                {u.label}
+              </span>
+            </div>
+          </React.Fragment>
+        ))}
       </div>
 
       {/* Official Marvel Teaser Copyright / Subtitle (Replicating exact trailer layout) */}

@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { useMCU } from '../context/MCUContext';
 import { formatDateDisplay } from '../utils/dateUtils';
+import { DoomsdayCountdown } from '../components/DoomsdayCountdown';
 
 export const UpcomingView: React.FC = () => {
   const { upcomingItems } = useMCU();
@@ -43,6 +44,11 @@ export const UpcomingView: React.FC = () => {
                 <h3 className="font-display text-sm font-bold tracking-tight text-white line-clamp-1">
                   {item.titulo}
                 </h3>
+                {item.id === 'up-avengers-doomsday' && (
+                  <div className="py-1">
+                    <DoomsdayCountdown compact />
+                  </div>
+                )}
                 <div className="flex items-center gap-1.5">
                   <p className="text-xs text-white/70 font-semibold truncate">
                     {formatDateDisplay(item.fechaLanzamiento, item.fechaEsExacta)}
