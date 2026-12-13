@@ -84,7 +84,12 @@ export const FilterBar: React.FC<FilterBarProps> = ({ view, onSelectView }) => {
       key: 'esencial',
       label: 'Esenciales',
       active: filters.priority === 'esencial',
-      onClick: () => setFilters({ priority: filters.priority === 'esencial' ? 'all' : 'esencial' }),
+      onClick: () => {
+        const hasOtherFilters = Boolean(activeTab) || filters.status !== 'all' || filters.phase !== 'all';
+        const nextPriority = filters.priority === 'esencial' && !hasOtherFilters ? 'all' : 'esencial';
+        setFilters({ priority: nextPriority, status: 'all', phase: 'all', type: 'all' });
+        if (activeTab) onSelectView('catalog');
+      },
     },
     ...phases.map((phase) => ({
       key: phase,
