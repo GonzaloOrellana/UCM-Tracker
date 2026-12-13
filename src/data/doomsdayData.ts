@@ -15,6 +15,9 @@ export interface QuickRecapItem {
   title: string;
   year: string;
   keyTakeaway: string;
+  /** Versión corta del rediseño (Figma · "No hace falta volver a verlas") */
+  shortTitle?: string;
+  shortTakeaway?: string;
   posterUrl?: string;
 }
 
@@ -101,6 +104,8 @@ export const PREP_MILESTONES: PrepMilestone[] = [
 export const QUICK_RECAP_ITEMS: QuickRecapItem[] = [
   {
     id: 'recap-shang-chi',
+    shortTitle: 'Shang-Chi',
+    shortTakeaway: 'Basta con conocer al personaje y el poder de los Diez Anillos, que aparecen en el tráiler.',
     productionId: 'shang-chi-and-the-legend-of-the-ten-rings-30',
     title: 'Shang-Chi y la leyenda de los Diez Anillos',
     year: '2021',
@@ -109,6 +114,7 @@ export const QUICK_RECAP_ITEMS: QuickRecapItem[] = [
   },
   {
     id: 'recap-thor-love-thunder',
+    shortTakeaway: 'Thor adoptó a Love, una niña con poderes vinculados a la Eternidad.',
     productionId: 'thor-love-and-thunder-35',
     title: 'Thor: Love and Thunder',
     year: '2022',
@@ -117,6 +123,7 @@ export const QUICK_RECAP_ITEMS: QuickRecapItem[] = [
   },
   {
     id: 'recap-the-marvels',
+    shortTakeaway: 'Monica Rambeau despierta en otro universo junto a Binary y Bestia.',
     productionId: 'the-marvels-41',
     title: 'The Marvels',
     year: '2023',
@@ -125,6 +132,7 @@ export const QUICK_RECAP_ITEMS: QuickRecapItem[] = [
   },
   {
     id: 'recap-agatha-all-along',
+    shortTakeaway: 'Billy es la reencarnación del hijo de Wanda Maximoff.',
     productionId: 'agatha-all-along-2024',
     title: 'Agatha All Along',
     year: '2024',
@@ -133,10 +141,20 @@ export const QUICK_RECAP_ITEMS: QuickRecapItem[] = [
   },
   {
     id: 'recap-captain-america-4',
+    shortTakeaway: 'Sam Wilson es el nuevo Capitán América.',
     productionId: 'captain-america-brave-new-world-43',
     title: 'Capitán América: Brave New World',
     year: '2025',
     keyTakeaway:
       'Basta saber que Sam Wilson es el nuevo Capitán América.',
+  },
+  {
+    id: 'recap-vision-quest',
+    shortTakeaway: 'Doom desentierra a Wanda en la escena post-créditos.',
+    productionId: 'up-vision-quest',
+    title: 'Vision Quest',
+    year: '2026',
+    keyTakeaway:
+      'En la escena post creditos vemos como Dr Doom desentierra a Wanda y dice: "Despierta bruja escarlata, tus poderes van a ser mios"',
   },
 ];

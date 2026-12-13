@@ -1,8 +1,9 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Info } from 'lucide-react';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ChevronDown, Info } from 'lucide-react';
 import { MCUItem } from '../../types/mcu';
-import { PREP_MILESTONES, QUICK_RECAP_ITEMS } from '../../data/doomsdayData';
+import { useMCU } from '../../context/MCUContext';
+import { PREP_MILESTONES, QUICK_RECAP_ITEMS, PrepMilestone } from '../../data/doomsdayData';
 import { DoomsdayWatchButton } from './DoomsdayWatchButton';
 import { LiteYouTubeEmbed } from '../common/LiteYouTubeEmbed';
 
@@ -10,7 +11,101 @@ interface DoomsdayPrepTabProps {
   getProduction: (id: string) => MCUItem | undefined;
 }
 
+const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <h3 className="font-display text-[20px] md:text-[22px] font-bold text-white tracking-tight">{children}</h3>
+);
+
+/** Fila desplegable de "Imprescindibles" (Figma · póster + título + año · Vista + chevron) */
+const MilestoneRow: React.FC<{
+  milestone: PrepMilestone;
+  getProduction: (id: string) => MCUItem | undefined;
+  isWatched: boolean;
+  isOpen: boolean;
+  onToggle: () => void;
+}> = ({ milestone, getProduction, isWatched, isOpen, onToggle }) => {
+  const prod = getProduction(milestone.productionId);
+  const posterUrl = prod?.urlPoster || milestone.posterUrl;
+  const panelId = `prep-${milestone.id}`;
+
+  return (
+    <div className="rounded-[20px] p-[11px]">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        className="w-full flex items-center gap-3 text-left cursor-pointer group"
+      >
+        <div className="w-12 h-[72px] rounded-[10px] overflow-hidden shrink-0 bg-zinc-950 border border-white/10">
+          {posterUrl && (
+            <img
+              src={posterUrl}
+              alt=""
+              loading="lazy"
+              className={`w-full h-full object-cover ${isWatched ? 'poster-watched' : ''}`}
+            />
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <h4
+            className={`font-display text-[16px] font-bold leading-tight truncate transition-colors ${
+              isWatched ? 'text-white/55' : 'text-white group-hover:text-emerald-300'
+            }`}
+          >
+            {milestone.title}
+          </h4>
+          <p className="mt-1 text-[13px] text-white/50 font-display">
+            {milestone.year}
+            {isWatched && ' · Vista'}
+          </p>
+        </div>
+        <ChevronDown
+          className={`w-[18px] h-[18px] shrink-0 text-white/60 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+        />
+      </button>
+
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <motion.div
+            id={panelId}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            className="overflow-hidden"
+          >
+            <p className="pt-2.5 text-[14px] leading-[1.45] text-white/80">{milestone.whyItMatters}</p>
+            <div className="pt-3 flex items-center gap-1.5 flex-wrap">
+              {milestone.additionalProductionId ? (
+                <>
+                  <DoomsdayWatchButton prod={prod} label="X-Men 1" customTitle="Ver X-Men (2000) en Disney+" />
+                  <DoomsdayWatchButton
+                    prod={getProduction(milestone.additionalProductionId)}
+                    label="X-Men 2"
+                    customTitle="Ver X-Men 2 (2003) en Disney+"
+                  />
+                </>
+              ) : prod && !milestone.isUpcoming ? (
+                <DoomsdayWatchButton prod={prod} />
+              ) : (
+                <span className="text-[11px] text-amber-400 font-medium">Próximamente en cines</span>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
 export const DoomsdayPrepTab: React.FC<DoomsdayPrepTabProps> = ({ getProduction }) => {
+  const { watchedIds } = useMCU();
+  // Figma: la primera tarjeta aparece desplegada
+  const [openId, setOpenId] = useState<string | null>(PREP_MILESTONES[0]?.id ?? null);
+
+  const isMilestoneWatched = (m: PrepMilestone) =>
+    watchedIds.has(m.productionId) && (!m.additionalProductionId || watchedIds.has(m.additionalProductionId));
+
   return (
     <motion.div
       key="tab-prep"
@@ -18,178 +113,84 @@ export const DoomsdayPrepTab: React.FC<DoomsdayPrepTabProps> = ({ getProduction 
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.25 }}
-      className="space-y-6"
+      className="space-y-[22px] md:space-y-8"
     >
-      {/* Sinopsis (Izquierda) + Tráiler Oficial (Derecha) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-center px-5 sm:px-6 lg:px-7">
-        {/* Sinopsis a la izquierda */}
-        <div className="flex flex-col justify-center space-y-3">
-          <h3 className="font-display text-lg sm:text-xl lg:text-2xl font-bold text-white tracking-tight">
-            Sinopsis
-          </h3>
-          <p className="text-xs sm:text-sm text-zinc-300/90 leading-relaxed font-sans">
-            Tras el colapso inminente de múltiples realidades desatado por las constantes incursiones multiversales, los Vengadores, los Cuatro Fantásticos y héroes provenientes de distintas líneas temporales deberán unir fuerzas ante una crisis de proporciones cósmicas. Frente a ellos emerge el temible y brillante <strong>Victor von Doom</strong> (Robert Downey Jr.), quien buscará remodelar el tejido mismo de la existencia bajo su propia voluntad suprema.
-          </p>
-          <div className="pt-1 flex items-center gap-3 text-xs text-zinc-400 font-sans flex-wrap">
-            <span>Dirección: <strong className="text-white">Anthony y Joe Russo</strong></span>
-          </div>
-        </div>
-
-        {/* Tráiler a la derecha con carga ligera Facade */}
-        <div className="w-full">
+      {/* Tráiler (arriba en celular/tablet, a la derecha en escritorio) + Sinopsis */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-[22px] lg:gap-8 items-center">
+        <div className="lg:order-2">
           <LiteYouTubeEmbed
             videoId="lAr_uspgHm8"
             title="Avengers: Doomsday | Tráiler Oficial"
+            variant="glass"
+            className="!rounded-[24px]"
           />
         </div>
-      </div>
 
-      {/* Subsection 1: Imprescindibles */}
-      <div className="space-y-3 px-5 sm:px-6 lg:px-7">
-        <div>
-          <h3 className="font-display text-base sm:text-lg md:text-xl font-bold text-white tracking-tight uppercase">
-            Imprescindibles
-          </h3>
-        </div>
-
-        {/* Advertencia / Nota: se asume haber visto la Saga del Infinito */}
-        <div className="flex justify-start">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-300 text-xs sm:text-sm font-medium">
-            <Info className="w-4 h-4 shrink-0 text-emerald-400" />
-            <span>
-              Se da por sentado que ya viste o tuviste que haber visto <strong className="text-emerald-200 font-semibold">toda la Saga del Infinito</strong>.
-            </span>
-          </div>
-        </div>
-
-        {/* Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {PREP_MILESTONES.map((milestone) => {
-            const prod = getProduction(milestone.productionId);
-            const posterUrl = prod?.urlPoster || milestone.posterUrl;
-
-            return (
-              <div
-                key={milestone.id}
-                className="flex flex-col justify-between group"
-              >
-                {/* Poster + Content Side by Side */}
-                <div className="flex gap-3.5 items-start">
-                  {posterUrl && (
-                    <div className="w-20 h-28 sm:w-24 sm:h-36 rounded-xl overflow-hidden shrink-0 bg-zinc-950 shadow-md transition-transform duration-300 group-hover:scale-[1.03]">
-                      <img
-                        src={posterUrl}
-                        alt={milestone.title}
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                      />
-                    </div>
-                  )}
-
-                  <div className="min-w-0 flex-1 space-y-2.5">
-                    <div>
-                      <h4 className="font-display text-sm sm:text-base font-bold text-white leading-tight group-hover:text-emerald-300 transition-colors">
-                        {milestone.title}
-                      </h4>
-
-                      {/* Motivo por el cual ver al lado del poster */}
-                      <p className="text-xs text-zinc-300/85 leading-relaxed font-sans mt-1">
-                        {milestone.whyItMatters}
-                      </p>
-                    </div>
-
-                    {/* Botón de ver ahora debajo del texto explicativo al lado del poster */}
-                    <div className="pt-0.5">
-                      {milestone.additionalProductionId ? (
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <DoomsdayWatchButton
-                            prod={prod}
-                            label="X-Men 1"
-                            customTitle="Ver X-Men (2000) en Disney+"
-                          />
-                          <DoomsdayWatchButton
-                            prod={getProduction(milestone.additionalProductionId)}
-                            label="X-Men 2"
-                            customTitle="Ver X-Men 2 (2003) en Disney+"
-                          />
-                        </div>
-                      ) : prod && !milestone.isUpcoming ? (
-                        <DoomsdayWatchButton prod={prod} />
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-amber-400 font-sans font-medium py-1">
-                          <span>Próximamente en cines</span>
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Subsection 2: Resumen de lo que no necesitas volver a ver */}
-      <div className="pt-2 space-y-3 px-5 sm:px-6 lg:px-7">
-        <div>
-          <h3 className="font-display text-base sm:text-lg md:text-xl font-bold text-white tracking-tight uppercase">
-            Resumen de lo que no necesitas volver a ver
-          </h3>
-          <p className="text-xs text-zinc-400 mt-1">
-            Ahorra tiempo: únicamente necesitas conocer estos puntos narrativos específicos para comprender su contexto en Doomsday:
+        <div className="lg:order-1 space-y-2">
+          <SectionTitle>Sinopsis</SectionTitle>
+          <p className="text-[14px] md:text-[15px] text-white/80 leading-[1.45]">
+            Tras el colapso inminente de múltiples realidades desatado por las constantes incursiones multiversales, los
+            Vengadores, los Cuatro Fantásticos y héroes provenientes de distintas líneas temporales deberán unir fuerzas
+            ante una crisis de proporciones cósmicas. Frente a ellos emerge el temible y brillante{' '}
+            <strong className="text-white">Victor von Doom</strong> (Robert Downey Jr.), quien buscará remodelar el
+            tejido mismo de la existencia bajo su propia voluntad suprema.
+          </p>
+          <p className="pt-0.5 text-[12px] text-white/50">
+            Dirección: <strong className="text-white/70 font-semibold">Anthony y Joe Russo</strong>
           </p>
         </div>
+      </div>
 
-        {/* Quick Recap Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {/* Imprescindibles */}
+      <section className="space-y-2">
+        <SectionTitle>Imprescindibles</SectionTitle>
+        <div className="flex md:inline-flex md:w-auto max-w-full items-center gap-2 h-[34px] px-3 rounded-[14px] bg-emerald-500/10 border border-emerald-500/15 text-emerald-300 text-[12px]">
+          <Info className="w-4 h-4 shrink-0 text-emerald-400" />
+          <span className="truncate">Se da por sentado que ya viste toda la Saga del Infinito.</span>
+        </div>
+
+        <div className="pt-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3 items-start">
+          {PREP_MILESTONES.map((milestone) => (
+            <MilestoneRow
+              key={milestone.id}
+              milestone={milestone}
+              getProduction={getProduction}
+              isWatched={isMilestoneWatched(milestone)}
+              isOpen={openId === milestone.id}
+              onToggle={() => setOpenId((prev) => (prev === milestone.id ? null : milestone.id))}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* No hace falta volver a verlas: carrusel en celular, grilla en tablet/escritorio */}
+      <section className="space-y-1">
+        <SectionTitle>No hace falta volver a verlas</SectionTitle>
+        <p className="text-[12px] text-white/50">Con saber esto alcanza para entender Doomsday.</p>
+
+        <div className="pt-4 -mx-5 px-5 md:mx-0 md:px-0 flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-x-6 md:gap-y-4 overflow-x-auto md:overflow-visible no-scrollbar snap-x snap-mandatory scroll-px-5">
           {QUICK_RECAP_ITEMS.map((recap) => {
             const prod = getProduction(recap.productionId);
             const posterUrl = prod?.urlPoster || recap.posterUrl;
-
             return (
-              <div
-                key={recap.id}
-                className="flex flex-col justify-between group"
-              >
-                {/* Poster + Content Side by Side */}
-                <div className="flex gap-3.5 items-start">
-                  {posterUrl && (
-                    <div className="w-20 h-28 sm:w-24 sm:h-36 rounded-xl overflow-hidden shrink-0 bg-zinc-950 shadow-md transition-transform duration-300 group-hover:scale-[1.03]">
-                      <img
-                        src={posterUrl}
-                        alt={recap.title}
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                      />
-                    </div>
-                  )}
-
-                  <div className="min-w-0 flex-1 space-y-2.5">
-                    <div>
-                      <h4 className="font-display text-sm sm:text-base font-bold text-white leading-tight group-hover:text-emerald-300 transition-colors">
-                        {recap.title}
-                      </h4>
-
-                      {/* Crucial Takeaway Text */}
-                      <p className="text-xs text-zinc-300/85 leading-relaxed font-sans mt-1">
-                        {recap.keyTakeaway}
-                      </p>
-                    </div>
-
-                    {/* Footer Info / Optional Watch debajo del texto explicativo al lado del poster */}
-                    {prod && (
-                      <div className="pt-0.5 flex items-center justify-start">
-                        <DoomsdayWatchButton prod={prod} />
-                      </div>
-                    )}
+              <article key={recap.id} className="w-[250px] md:w-auto shrink-0 snap-start rounded-[20px] p-[15px]">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-[60px] rounded-[8px] overflow-hidden shrink-0 bg-zinc-950 border border-white/10">
+                    {posterUrl && <img src={posterUrl} alt="" loading="lazy" className="w-full h-full object-cover" />}
+                  </div>
+                  <div className="min-w-0">
+                    <h4 className="font-display text-[15px] font-bold text-white leading-tight truncate">
+                      {recap.shortTitle ?? recap.title}
+                    </h4>
+                    <p className="mt-0.5 text-[12px] text-white/50 font-display">{recap.year}</p>
                   </div>
                 </div>
-              </div>
+                <p className="pt-3 text-[14px] leading-[1.4] text-white/80">{recap.shortTakeaway ?? recap.keyTakeaway}</p>
+              </article>
             );
           })}
         </div>
-      </div>
-
+      </section>
     </motion.div>
   );
 };
