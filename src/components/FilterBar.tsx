@@ -189,7 +189,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({ view, onSelectView }) => {
 
       {/* Buscador + chips + orden */}
       <div className="mt-4 md:mt-6 lg:mt-7 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-4">
-        <label className="glass-panel rounded-full h-[46px] flex items-center gap-2.5 px-4 lg:w-[400px] shrink-0">
+        <label className="glass-panel rounded-full h-[46px] flex items-center gap-2.5 px-4 lg:w-[220px] xl:w-[280px] 2xl:w-[400px] shrink-0">
           <Search className="w-[18px] h-[18px] text-white/60 shrink-0" />
           <input
             type="text"
