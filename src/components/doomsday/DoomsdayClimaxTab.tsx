@@ -1,18 +1,26 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { SMOOTH_EASE, fadeUp } from '../../utils/motion';
 
-export const DoomsdayClimaxTab: React.FC = () => {
+interface DoomsdayClimaxTabProps {
+  baseDelay?: number;
+}
+
+export const DoomsdayClimaxTab: React.FC<DoomsdayClimaxTabProps> = ({ baseDelay = 0.04 }) => {
   return (
     <motion.div
       key="tab-doomsday-secret-wars"
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -12 }}
-      transition={{ duration: 0.25 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, y: -12, transition: { duration: 0.35, ease: SMOOTH_EASE } }}
+      transition={{ duration: 0.4, ease: SMOOTH_EASE }}
       className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start"
     >
       {/* Fotos Izquierda */}
-      <div className="lg:col-span-3 grid grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-4 lg:gap-5 self-start justify-center items-start">
+      <motion.div
+        {...fadeUp(baseDelay, { y: 24, duration: 1.05 })}
+        className="lg:col-span-3 grid grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-4 lg:gap-5 self-start justify-center items-start"
+      >
         <img
           src="https://www.cinemascomics.com/wp-content/uploads/2024/09/Secret-Wars_4_dr-doom.jpg"
           alt="Doctor Doom - Secret Wars"
@@ -25,10 +33,13 @@ export const DoomsdayClimaxTab: React.FC = () => {
           className="w-full h-auto object-contain rounded-2xl shadow-xl select-none"
           loading="lazy"
         />
-      </div>
+      </motion.div>
 
       {/* Texto Explicativo Central */}
-      <div className="lg:col-span-6 flex flex-col justify-start">
+      <motion.div
+        {...fadeUp(baseDelay + 0.14, { y: 24, duration: 1.1 })}
+        className="lg:col-span-6 flex flex-col justify-start"
+      >
         <div className="text-center mb-5">
           <h3 className="font-display text-base sm:text-lg md:text-xl font-bold text-white tracking-tight uppercase">
             El evento que puede redefinir el multiverso de Marvel
@@ -70,10 +81,13 @@ export const DoomsdayClimaxTab: React.FC = () => {
             En una sola frase, la idea central sería: Doomsday podría ser la historia en la que el Multiverso llega al límite, mientras que Secret Wars podría ser la historia en la que Marvel decide qué universo nace después de su destrucción.
           </p>
         </div>
-      </div>
+      </motion.div>
 
       {/* Fotos Derecha */}
-      <div className="lg:col-span-3 grid grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-4 lg:gap-5 self-start justify-center items-start">
+      <motion.div
+        {...fadeUp(baseDelay + 0.28, { y: 24, duration: 1.05 })}
+        className="lg:col-span-3 grid grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-4 lg:gap-5 self-start justify-center items-start"
+      >
         <img
           src="https://www.carnivorecomics.com/cdn/shop/files/IMG_1999.jpg?v=1699460585&width=823"
           alt="Avengers Secret Wars - Battleworld"
@@ -86,7 +100,7 @@ export const DoomsdayClimaxTab: React.FC = () => {
           className="w-full h-auto object-contain rounded-2xl shadow-xl select-none"
           loading="lazy"
         />
-      </div>
+      </motion.div>
     </motion.div>
   );
 };

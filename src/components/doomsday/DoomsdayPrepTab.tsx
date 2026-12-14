@@ -6,9 +6,11 @@ import { useMCU } from '../../context/MCUContext';
 import { PREP_MILESTONES, QUICK_RECAP_ITEMS, PrepMilestone } from '../../data/doomsdayData';
 import { DoomsdayWatchButton } from './DoomsdayWatchButton';
 import { LiteYouTubeEmbed } from '../common/LiteYouTubeEmbed';
+import { SMOOTH_EASE, fadeUp, fadeUpInView } from '../../utils/motion';
 
 interface DoomsdayPrepTabProps {
   getProduction: (id: string) => MCUItem | undefined;
+  baseDelay?: number;
 }
 
 const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -71,7 +73,7 @@ const MilestoneRow: React.FC<{
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.42, ease: SMOOTH_EASE }}
             className="overflow-hidden"
           >
             <p className="pt-2.5 text-[14px] leading-[1.45] text-white/80">{milestone.whyItMatters}</p>
@@ -98,7 +100,7 @@ const MilestoneRow: React.FC<{
   );
 };
 
-export const DoomsdayPrepTab: React.FC<DoomsdayPrepTabProps> = ({ getProduction }) => {
+export const DoomsdayPrepTab: React.FC<DoomsdayPrepTabProps> = ({ getProduction, baseDelay = 0.04 }) => {
   const { watchedIds } = useMCU();
   // Figma: la primera tarjeta aparece desplegada
   const [openId, setOpenId] = useState<string | null>(PREP_MILESTONES[0]?.id ?? null);
@@ -109,24 +111,24 @@ export const DoomsdayPrepTab: React.FC<DoomsdayPrepTabProps> = ({ getProduction 
   return (
     <motion.div
       key="tab-prep"
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -12 }}
-      transition={{ duration: 0.25 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, y: -12, transition: { duration: 0.35, ease: SMOOTH_EASE } }}
+      transition={{ duration: 0.4, ease: SMOOTH_EASE }}
       className="space-y-[22px] md:space-y-8"
     >
       {/* Tráiler (arriba en celular/tablet, a la derecha en escritorio) + Sinopsis */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-[22px] lg:gap-8 items-center">
-        <div className="lg:order-2">
+        <motion.div {...fadeUp(baseDelay + 0.14, { y: 24, scale: 0.98, duration: 1.1 })} className="lg:order-2">
           <LiteYouTubeEmbed
             videoId="lAr_uspgHm8"
             title="Avengers: Doomsday | Tráiler Oficial"
             variant="glass"
             className="!rounded-[24px]"
           />
-        </div>
+        </motion.div>
 
-        <div className="lg:order-1 space-y-2">
+        <motion.div {...fadeUp(baseDelay, { y: 22, duration: 1.05 })} className="lg:order-1 space-y-2">
           <SectionTitle>Sinopsis</SectionTitle>
           <p className="text-[14px] md:text-[15px] text-white/80 leading-[1.45]">
             Tras el colapso inminente de múltiples realidades desatado por las constantes incursiones multiversales, los
@@ -138,42 +140,54 @@ export const DoomsdayPrepTab: React.FC<DoomsdayPrepTabProps> = ({ getProduction 
           <p className="pt-0.5 text-[12px] text-white/50">
             Dirección: <strong className="text-white/70 font-semibold">Anthony y Joe Russo</strong>
           </p>
-        </div>
+        </motion.div>
       </div>
 
       {/* Imprescindibles */}
       <section className="space-y-2">
-        <SectionTitle>Imprescindibles</SectionTitle>
-        <div className="flex md:inline-flex md:w-auto max-w-full items-center gap-2 h-[34px] px-3 rounded-[14px] bg-emerald-500/10 border border-emerald-500/15 text-emerald-300 text-[12px]">
-          <Info className="w-4 h-4 shrink-0 text-emerald-400" />
-          <span className="truncate">Se da por sentado que ya viste toda la Saga del Infinito.</span>
-        </div>
+        <motion.div {...fadeUpInView(0.05, { y: 20, duration: 1.0 })} className="space-y-2">
+          <SectionTitle>Imprescindibles</SectionTitle>
+          <div className="flex md:inline-flex md:w-auto max-w-full items-center gap-2 h-[34px] px-3 rounded-[14px] bg-emerald-500/10 border border-emerald-500/15 text-emerald-300 text-[12px]">
+            <Info className="w-4 h-4 shrink-0 text-emerald-400" />
+            <span className="truncate">Se da por sentado que ya viste toda la Saga del Infinito.</span>
+          </div>
+        </motion.div>
 
         <div className="pt-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3 items-start">
-          {PREP_MILESTONES.map((milestone) => (
-            <MilestoneRow
+          {PREP_MILESTONES.map((milestone, idx) => (
+            <motion.div
               key={milestone.id}
-              milestone={milestone}
-              getProduction={getProduction}
-              isWatched={isMilestoneWatched(milestone)}
-              isOpen={openId === milestone.id}
-              onToggle={() => setOpenId((prev) => (prev === milestone.id ? null : milestone.id))}
-            />
+              {...fadeUpInView((idx % 3) * 0.1, { y: 22, duration: 1.0 })}
+            >
+              <MilestoneRow
+                milestone={milestone}
+                getProduction={getProduction}
+                isWatched={isMilestoneWatched(milestone)}
+                isOpen={openId === milestone.id}
+                onToggle={() => setOpenId((prev) => (prev === milestone.id ? null : milestone.id))}
+              />
+            </motion.div>
           ))}
         </div>
       </section>
 
       {/* No hace falta volver a verlas: carrusel en celular, grilla en tablet/escritorio */}
       <section className="space-y-1">
-        <SectionTitle>No hace falta volver a verlas</SectionTitle>
-        <p className="text-[12px] text-white/50">Con saber esto alcanza para entender Doomsday.</p>
+        <motion.div {...fadeUpInView(0.05, { y: 20, duration: 1.0 })} className="space-y-1">
+          <SectionTitle>No hace falta volver a verlas</SectionTitle>
+          <p className="text-[12px] text-white/50">Con saber esto alcanza para entender Doomsday.</p>
+        </motion.div>
 
         <div className="pt-4 -mx-5 px-5 md:mx-0 md:px-0 flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-x-6 md:gap-y-4 overflow-x-auto md:overflow-visible no-scrollbar snap-x snap-mandatory scroll-px-5">
-          {QUICK_RECAP_ITEMS.map((recap) => {
+          {QUICK_RECAP_ITEMS.map((recap, idx) => {
             const prod = getProduction(recap.productionId);
             const posterUrl = prod?.urlPoster || recap.posterUrl;
             return (
-              <article key={recap.id} className="w-[250px] md:w-auto shrink-0 snap-start rounded-[20px] p-[15px]">
+              <motion.article
+                key={recap.id}
+                {...fadeUpInView((idx % 3) * 0.1, { y: 22, duration: 1.0 })}
+                className="w-[250px] md:w-auto shrink-0 snap-start rounded-[20px] p-[15px]"
+              >
                 <div className="flex items-center gap-2.5">
                   <div className="w-10 h-[60px] rounded-[8px] overflow-hidden shrink-0 bg-zinc-950 border border-white/10">
                     {posterUrl && <img src={posterUrl} alt="" loading="lazy" className="w-full h-full object-cover" />}
@@ -186,7 +200,7 @@ export const DoomsdayPrepTab: React.FC<DoomsdayPrepTabProps> = ({ getProduction 
                   </div>
                 </div>
                 <p className="pt-3 text-[14px] leading-[1.4] text-white/80">{recap.shortTakeaway ?? recap.keyTakeaway}</p>
-              </article>
+              </motion.article>
             );
           })}
         </div>
