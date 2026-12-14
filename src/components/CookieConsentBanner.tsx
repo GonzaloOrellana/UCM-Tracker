@@ -2,6 +2,7 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Cookie, ShieldCheck, Check, X } from 'lucide-react';
 import { useMCU } from '../context/MCUContext';
+import { SMOOTH_EASE } from '../utils/motion';
 
 export const CookieConsentBanner: React.FC = () => {
   const { cookieConsent, acceptCookies, rejectCookies, setCurrentView } = useMCU();
@@ -13,10 +14,10 @@ export const CookieConsentBanner: React.FC = () => {
           initial={{ y: '100%', opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: '100%', opacity: 0 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.95, delay: 0.35, ease: SMOOTH_EASE }}
           className="fixed bottom-0 left-0 right-0 w-full z-50 bg-[#141625]/95 backdrop-blur-2xl border-t border-white/20 shadow-[0_-10px_30px_rgba(0,0,0,0.5)] text-white pointer-events-auto"
         >
-          <div className="max-w-[1580px] mx-auto px-4 py-3.5 sm:px-6 sm:py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="max-w-[1580px] 3xl:max-w-[1800px] mx-auto px-4 py-3.5 sm:px-6 sm:py-4 flex flex-col md:flex-row items-center justify-between gap-4">
             
             {/* Left side: Icon + Text */}
             <div className="flex items-center gap-3 text-left w-full md:w-auto">

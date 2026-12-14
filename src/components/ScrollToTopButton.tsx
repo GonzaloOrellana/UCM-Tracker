@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronUp } from 'lucide-react';
+import { SMOOTH_EASE } from '../utils/motion';
 
 export const ScrollToTopButton: React.FC = () => {
   const [showButton, setShowButton] = useState(false);
@@ -29,10 +30,10 @@ export const ScrollToTopButton: React.FC = () => {
     <AnimatePresence>
       {showButton && (
         <motion.button
-          initial={{ opacity: 0, scale: 0.8, y: 15 }}
+          initial={{ opacity: 0, scale: 0.85, y: 16 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.8, y: 15 }}
-          transition={{ duration: 0.22, ease: 'easeOut' }}
+          exit={{ opacity: 0, scale: 0.85, y: 16 }}
+          transition={{ duration: 0.45, ease: SMOOTH_EASE }}
           onClick={scrollToTop}
           title="Volver arriba"
           aria-label="Volver arriba"

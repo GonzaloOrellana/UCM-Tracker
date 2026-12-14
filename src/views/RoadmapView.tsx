@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
 import {
   ReactFlow,
   ReactFlowProvider,
@@ -24,6 +25,7 @@ import { RoadmapNode, RoadmapNodeType } from '../components/roadmap/RoadmapNode'
 import { UniverseContainerNode } from '../components/roadmap/UniverseContainerNode';
 import { RoadmapEdge, RoadmapEdgeType } from '../components/roadmap/RoadmapEdge';
 import { LocateFixed } from 'lucide-react';
+import { SMOOTH_EASE, fadeDown } from '../utils/motion';
 
 interface RoadmapViewProps {
   onBackToDashboard: () => void;
@@ -324,10 +326,18 @@ const RoadmapCanvasContent: React.FC<RoadmapViewProps> = () => {
   }, [selectedNodeId, allPredecessorsSet, allSuccessorsSet, activePhase]);
 
   return (
-    <div className="fixed inset-0 z-0 md:relative md:inset-auto md:z-auto w-full md:h-[calc(100vh-140px)] md:min-h-[620px] md:rounded-[28px] overflow-hidden md:border md:border-white/10 md:shadow-[0_24px_60px_rgba(0,0,0,0.85)] bg-[#07080F] flex flex-col">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 1.15, ease: SMOOTH_EASE }}
+      className="fixed inset-0 z-0 md:relative md:inset-auto md:z-auto w-full md:h-[calc(100vh-140px)] md:min-h-[620px] md:rounded-[28px] overflow-hidden md:border md:border-white/10 md:shadow-[0_24px_60px_rgba(0,0,0,0.85)] bg-[#07080F] flex flex-col"
+    >
       {/* Cabecera flotante: título glass + localizar, y chips de fase (Figma · "Mapa del UCM") */}
       <div className="absolute top-0 inset-x-0 z-40 pointer-events-none px-4 md:px-5 pt-[max(16px,env(safe-area-inset-top))] md:pt-5 flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-6">
-        <div className="pointer-events-auto glass-panel rounded-[26px] h-[60px] pl-5 pr-2 flex items-center justify-between gap-4 shadow-[0_12px_32px_rgba(0,0,0,0.5)] lg:w-[260px] shrink-0">
+        <motion.div
+          {...fadeDown(0.16, { y: -18, duration: 1.05 })}
+          className="pointer-events-auto glass-panel rounded-[26px] h-[60px] pl-5 pr-2 flex items-center justify-between gap-4 shadow-[0_12px_32px_rgba(0,0,0,0.5)] lg:w-[260px] shrink-0"
+        >
           <h1 className="font-display font-bold text-[20px] text-white">Mapa del UCM</h1>
           <button
             type="button"
@@ -338,14 +348,15 @@ const RoadmapCanvasContent: React.FC<RoadmapViewProps> = () => {
           >
             <LocateFixed className="w-5 h-5" />
           </button>
-        </div>
+        </motion.div>
 
         <div className="pointer-events-auto flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 lg:flex-1 lg:justify-center xl:flex-none xl:absolute xl:left-1/2 xl:-translate-x-1/2 xl:top-5 xl:h-[60px] xl:items-center">
-          {PHASE_FILTERS.map((phase) => {
+          {PHASE_FILTERS.map((phase, idx) => {
             const isActive = activePhase === phase.id;
             return (
-              <button
+              <motion.button
                 key={phase.id}
+                {...fadeDown(0.28 + idx * 0.075, { y: -14, duration: 0.95 })}
                 type="button"
                 ref={isActive ? activeChipRef : undefined}
                 onClick={() => handleSelectPhase(phase.id)}
@@ -360,7 +371,7 @@ const RoadmapCanvasContent: React.FC<RoadmapViewProps> = () => {
                   style={{ backgroundColor: phase.id === 'all' ? (isActive ? '#12131A' : '#FFFFFF') : phase.color }}
                 />
                 {phase.id === 'all' ? 'Todas' : phase.label}
-              </button>
+              </motion.button>
             );
           })}
         </div>
@@ -390,7 +401,7 @@ const RoadmapCanvasContent: React.FC<RoadmapViewProps> = () => {
           <Background color="#1F2338" gap={44} size={1.6} variant={BackgroundVariant.Dots} className="opacity-70" />
         </ReactFlow>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

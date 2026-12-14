@@ -1,6 +1,8 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { NavView } from '../types/mcu';
 import { NAV_ITEMS, isNavItemActive } from './navigation';
+import { SMOOTH_EASE, fadeUp } from '../utils/motion';
 
 interface MobileTabBarProps {
   currentView: NavView;
@@ -16,8 +18,11 @@ export const MobileTabBar: React.FC<MobileTabBarProps> = ({ currentView, onSelec
   return (
     <>
       {/* Degradado para que el contenido se funda detrás de la barra */}
-      <div
+      <motion.div
         aria-hidden="true"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 1.1, delay: 0.15, ease: SMOOTH_EASE }}
         className="md:hidden fixed inset-x-0 bottom-0 h-32 dock-fade pointer-events-none z-30"
       />
       <nav
@@ -25,12 +30,13 @@ export const MobileTabBar: React.FC<MobileTabBarProps> = ({ currentView, onSelec
         className="md:hidden fixed inset-x-0 z-40 flex justify-center gap-3.5 pointer-events-none"
         style={{ bottom: 'calc(20px + env(safe-area-inset-bottom))' }}
       >
-        {NAV_ITEMS.map((item) => {
+        {NAV_ITEMS.map((item, idx) => {
           const isActive = isNavItemActive(item, currentView);
           const IconComponent = item.icon;
           return (
-            <button
+            <motion.button
               key={item.id}
+              {...fadeUp(0.24 + idx * 0.085, { y: 20, scale: 0.94, duration: 0.95 })}
               onClick={() => {
                 onSelectView(item.view);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -46,7 +52,7 @@ export const MobileTabBar: React.FC<MobileTabBarProps> = ({ currentView, onSelec
                 className={`w-[22px] h-[22px] text-white ${isActive ? 'opacity-100' : 'opacity-60'}`}
                 strokeWidth={2}
               />
-            </button>
+            </motion.button>
           );
         })}
       </nav>

@@ -1,12 +1,15 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { useMCU } from '../context/MCUContext';
+import { fadeUp } from '../utils/motion';
 
 export const Footer: React.FC = () => {
   const { currentView, setCurrentView } = useMCU();
   const isDashboard = currentView === 'dashboard';
 
   return (
-    <footer
+    <motion.footer
+      {...fadeUp(0.65, { y: 12, duration: 1.0 })}
       className={`w-full ${
         currentView === 'doomsday' ? 'border-t border-emerald-500/20' : 'border-t border-white/10'
       } font-sans flex flex-col sm:flex-row items-center justify-between text-center sm:text-left shrink-0 ${
@@ -54,6 +57,6 @@ export const Footer: React.FC = () => {
           Términos de Uso
         </button>
       </div>
-    </footer>
+    </motion.footer>
   );
 };

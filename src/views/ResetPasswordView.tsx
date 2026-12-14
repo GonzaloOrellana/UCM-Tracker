@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useMCU } from '../context/MCUContext';
 import { KeyRound, ArrowLeft, CheckCircle2, AlertCircle, Mail } from 'lucide-react';
+import { fadeUp } from '../utils/motion';
 
 interface ResetPasswordViewProps {
   mode?: 'request' | 'update';
@@ -99,13 +100,11 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
       {/* Main Glassmorphic Card Container */}
       <div className="relative z-10 w-full max-w-md mx-auto">
         <motion.div
-          initial={{ opacity: 0, y: 20, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.5, ease: [0.25, 1, 0.4, 1] }}
+          {...fadeUp(0.08, { y: 26, scale: 0.97, duration: 1.15 })}
           className="bg-white/10 backdrop-blur-3xl p-6 sm:p-8 rounded-3xl border border-white/20 shadow-2xl space-y-5 text-left"
         >
           {/* Header Brand & Title */}
-          <div className="text-center space-y-3">
+          <motion.div {...fadeUp(0.24, { y: 16, duration: 1.0 })} className="text-center space-y-3">
             <img
               src="/logo-marvel-tracker.png"
               alt="Marvel Tracker"
@@ -126,7 +125,7 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
                   : 'Ingresa tu nueva clave de acceso'}
               </p>
             </div>
-          </div>
+          </motion.div>
 
           {/* Feedback Messages */}
           {errorMsg && (
@@ -145,7 +144,7 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
 
           {/* Form: Request Mode */}
           {currentMode === 'request' ? (
-            <form onSubmit={handleRequestSubmit} className="space-y-4">
+            <motion.form {...fadeUp(0.38, { y: 18, duration: 1.0 })} onSubmit={handleRequestSubmit} className="space-y-4">
               <div className="space-y-1 text-left">
                 <label className="block text-[11px] font-normal text-white/90 tracking-tight">
                   Correo Electrónico
@@ -170,10 +169,10 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
               >
                 {loading ? 'ENVIANDO...' : 'ENVIAR ENLACE DE RECUPERACIÓN'}
               </button>
-            </form>
+            </motion.form>
           ) : (
             /* Form: Update Mode */
-            <form onSubmit={handleUpdateSubmit} className="space-y-4">
+            <motion.form {...fadeUp(0.38, { y: 18, duration: 1.0 })} onSubmit={handleUpdateSubmit} className="space-y-4">
               <div className="space-y-1 text-left">
                 <label className="block text-[11px] font-normal text-white/90 tracking-tight">
                   Nueva Contraseña
@@ -209,11 +208,11 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
               >
                 {loading ? 'ACTUALIZANDO...' : 'ACTUALIZAR CONTRASEÑA'}
               </button>
-            </form>
+            </motion.form>
           )}
 
           {/* Footer Back Link */}
-          <div className="text-center pt-2 border-t border-white/10">
+          <motion.div {...fadeUp(0.52, { y: 14, duration: 0.95 })} className="text-center pt-2 border-t border-white/10">
             <button
               type="button"
               onClick={onBackToLogin}
@@ -222,7 +221,7 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Volver al Inicio de Sesión</span>
             </button>
-          </div>
+          </motion.div>
         </motion.div>
       </div>
     </div>

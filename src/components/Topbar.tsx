@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { NavView } from '../types/mcu';
 import { useMCU } from '../context/MCUContext';
 import { NAV_ITEMS, isNavItemActive } from './navigation';
+import { SMOOTH_EASE, fadeDown } from '../utils/motion';
 
 interface TopbarProps {
   currentView: NavView;
@@ -22,23 +23,15 @@ export const Topbar: React.FC<TopbarProps> = ({
   const { settings } = useMCU();
 
   return (
-    <motion.header
-      initial={{ y: -30, opacity: 0, scale: 0.97 }}
-      animate={{ y: 0, opacity: 1, scale: 1 }}
-      transition={{
-        duration: 1.3,
-        ease: [0.25, 1, 0.4, 1],
-      }}
+    <header
       className={`relative mb-4 md:mb-8 pointer-events-auto shrink-0 ${hideOnMobile ? "hidden md:block" : ""}`}
     >
-      <div className="flex items-center justify-between gap-2 sm:gap-4">
+      <div className="flex items-center justify-between gap-2 sm:gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         
         {/* Left Side: Brand Logo */}
         <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 1.2, delay: 0.15, ease: [0.25, 1, 0.4, 1] }}
-          className="flex items-center shrink-0 cursor-pointer"
+          {...fadeDown(0.04, { y: -14, duration: 1.05 })}
+          className="flex items-center shrink-0 cursor-pointer lg:justify-self-start"
           onClick={() => onSelectView('dashboard')}
         >
           <img
@@ -49,19 +42,17 @@ export const Topbar: React.FC<TopbarProps> = ({
         </motion.div>
 
         {/* Center: Desktop Navigation Links Capsule (Matching Image Mockup) */}
-        <motion.nav
-          initial={{ opacity: 0, y: -10, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 1.2, delay: 0.25, ease: [0.25, 1, 0.4, 1] }}
-          className="hidden md:flex items-center gap-1 glass-panel rounded-full p-1.5 shadow-2xl relative"
+        <nav
+          className="hidden md:flex items-center gap-1 relative lg:justify-self-center"
           aria-label="Navegación principal"
         >
-          {NAV_ITEMS.map((item) => {
+          {NAV_ITEMS.map((item, idx) => {
             const isActive = isNavItemActive(item, currentView);
             const IconComponent = item.icon;
             return (
-              <button
+              <motion.button
                 key={item.id}
+                {...fadeDown(0.14 + idx * 0.08, { y: -12, duration: 0.95 })}
                 onClick={() => {
                   onSelectView(item.view);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -72,10 +63,10 @@ export const Topbar: React.FC<TopbarProps> = ({
                 <AnimatePresence>
                   {isActive && (
                     <motion.div
-                      initial={{ opacity: 0, scale: 0.85 }}
+                      initial={{ opacity: 0, scale: 0.88 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.85 }}
-                      transition={{ duration: 0.18, ease: 'easeOut' }}
+                      exit={{ opacity: 0, scale: 0.88 }}
+                      transition={{ duration: 0.35, ease: SMOOTH_EASE }}
                       className="absolute inset-0 glass-active rounded-full -z-10"
                     />
                   )}
@@ -87,13 +78,16 @@ export const Topbar: React.FC<TopbarProps> = ({
                 <span className={`font-display text-[15px] text-white transition-opacity duration-200 ${isActive ? 'font-bold opacity-100' : 'font-semibold opacity-60 group-hover:opacity-100'}`}>
                   {item.label}
                 </span>
-              </button>
+              </motion.button>
             );
           })}
-        </motion.nav>
+        </nav>
 
         {/* Right Side: User Profile Avatar Button */}
-        <div className="flex items-center shrink-0">
+        <motion.div
+          {...fadeDown(0.46, { y: -12, scale: 0.92, duration: 0.95 })}
+          className="flex items-center shrink-0 lg:justify-self-end"
+        >
           <button
             onClick={onOpenSettingsModal}
             className={`flex w-8 h-8 sm:w-10 sm:h-10 rounded-full backdrop-blur-xl transition-all hover:scale-105 active:scale-95 cursor-pointer items-center justify-center shrink-0 relative overflow-hidden group shadow-lg border border-white/20 ${
@@ -111,9 +105,9 @@ export const Topbar: React.FC<TopbarProps> = ({
               </span>
             )}
           </button>
-        </div>
+        </motion.div>
 
       </div>
-    </motion.header>
+    </header>
   );
 };

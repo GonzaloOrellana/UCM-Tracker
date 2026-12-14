@@ -52,6 +52,8 @@ interface MCUContextType {
 
 const MCUContext = createContext<MCUContextType | undefined>(undefined);
 
+const LIBRARY_VIEWS = new Set<NavView>(['catalog', 'movies', 'series', 'specials']);
+
 const VIEW_MAP: Record<string, NavView> = {
   dashboard: 'dashboard',
   home: 'dashboard',
@@ -156,18 +158,20 @@ export const MCUProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   const setCurrentView = useCallback((view: NavView) => {
-    setCurrentViewState(view);
+    setCurrentViewState((prev) => {
+      const stayingInLibrary = LIBRARY_VIEWS.has(prev) && LIBRARY_VIEWS.has(view);
+      // Solo volver arriba cuando cambia la sección principal, no al filtrar dentro del Catálogo
+      if (!stayingInLibrary && typeof window !== 'undefined') {
+        window.scrollTo(0, 0);
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+      }
+      return view;
+    });
     try {
       localStorage.setItem('mcu_current_view', view);
     } catch {
       // Ignorar error
-    }
-
-    // Asegurar que al navegar a cualquier vista la pantalla vuelva arriba
-    if (typeof window !== 'undefined') {
-      window.scrollTo(0, 0);
-      document.documentElement.scrollTop = 0;
-      document.body.scrollTop = 0;
     }
 
     syncUrlWithView(view);

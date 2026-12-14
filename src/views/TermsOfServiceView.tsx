@@ -2,19 +2,15 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { FileText, ArrowLeft, Mail, AlertTriangle, ShieldCheck, HelpCircle } from 'lucide-react';
 import { useMCU } from '../context/MCUContext';
+import { fadeUp } from '../utils/motion';
 
 export const TermsOfServiceView: React.FC = () => {
   const { setCurrentView } = useMCU();
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 15 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: 'easeOut' }}
-      className="space-y-6 max-w-4xl mx-auto pb-12 text-white font-sans"
-    >
+    <div className="space-y-6 max-w-4xl mx-auto pb-12 text-white font-sans">
       {/* Top Bar Navigation */}
-      <div className="flex items-center justify-between">
+      <motion.div {...fadeUp(0.08, { y: 16, duration: 0.95 })} className="flex items-center justify-between">
         <button
           onClick={() => setCurrentView('dashboard')}
           className="inline-flex items-center gap-2 px-3.5 py-2 bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl text-xs font-medium text-white transition-all cursor-pointer shadow-sm"
@@ -27,10 +23,13 @@ export const TermsOfServiceView: React.FC = () => {
           <AlertTriangle className="w-3.5 h-3.5 text-red-400" />
           <span>Proyecto Fan-Made No Oficial</span>
         </div>
-      </div>
+      </motion.div>
 
       {/* Main Glassmorphic Document Card */}
-      <div className="bg-white/10 backdrop-blur-3xl p-6 sm:p-8 rounded-2xl border border-white/20 shadow-2xl space-y-6 text-left">
+      <motion.div
+        {...fadeUp(0.24, { y: 24, duration: 1.1 })}
+        className="bg-white/10 backdrop-blur-3xl p-6 sm:p-8 rounded-2xl border border-white/20 shadow-2xl space-y-6 text-left"
+      >
         
         {/* Header */}
         <div className="border-b border-white/15 pb-4 space-y-1">
@@ -148,7 +147,7 @@ export const TermsOfServiceView: React.FC = () => {
           </p>
         </div>
 
-      </div>
-    </motion.div>
+      </motion.div>
+    </div>
   );
 };

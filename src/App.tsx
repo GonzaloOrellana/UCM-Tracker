@@ -1,4 +1,5 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { MCUProvider, useMCU } from './context/MCUContext';
 import { Topbar } from './components/Topbar';
 import { MobileTabBar } from './components/MobileTabBar';
@@ -93,7 +94,14 @@ const TrackerMainApp: React.FC = () => {
     }
   }, [user]);
 
-  // Resetear el scroll hacia arriba cada vez que cambia la vista (crítico para navegación móvil y desktop)
+  const isLibraryView =
+    currentView === 'catalog' ||
+    currentView === 'movies' ||
+    currentView === 'series' ||
+    currentView === 'specials';
+  const mainViewKey = isLibraryView ? 'library' : currentView;
+
+  // Resetear el scroll hacia arriba cuando cambia la vista principal (sin recargar ni saltar al filtrar dentro del Catálogo)
   useEffect(() => {
     window.scrollTo(0, 0);
     document.documentElement.scrollTop = 0;
@@ -106,7 +114,7 @@ const TrackerMainApp: React.FC = () => {
     });
 
     return () => cancelAnimationFrame(rId);
-  }, [currentView]);
+  }, [mainViewKey]);
 
   // Si está en flujo de restablecimiento de contraseña
   if (resetPasswordState) {
@@ -164,7 +172,7 @@ const TrackerMainApp: React.FC = () => {
         } font-sans flex flex-col items-center px-5 py-3 sm:p-6 lg:px-6 lg:py-3 xl:px-8 xl:py-4 pb-28 md:pb-6 lg:pb-3 xl:pb-4 transition-colors duration-500`}
       >
         <div
-          className="w-full max-w-[1580px] flex-1 flex flex-col space-y-2.5 sm:space-y-3.5 xl:space-y-4"
+          className="w-full max-w-[1580px] 3xl:max-w-[1800px] flex-1 flex flex-col space-y-2.5 sm:space-y-3.5 xl:space-y-4"
         >
           {/* Topbar Horizontal Navigation */}
           <Topbar
@@ -176,7 +184,7 @@ const TrackerMainApp: React.FC = () => {
           />
 
           {/* Active View Router Content */}
-          <main className="flex-1" key={currentView}>
+          <main className="flex-1" key={mainViewKey}>
             <Suspense
               fallback={
                 <div className="flex-1 flex items-center justify-center py-20">
@@ -190,7 +198,7 @@ const TrackerMainApp: React.FC = () => {
                 />
               )}
 
-              {(currentView === 'catalog' || currentView === 'movies' || currentView === 'series' || currentView === 'specials') && (
+              {isLibraryView && (
                 <LibraryView
                   view={currentView}
                   onSelectView={(v) => setCurrentView(v)}
@@ -229,8 +237,8 @@ const TrackerMainApp: React.FC = () => {
             </Suspense>
           </main>
 
-          {/* Global Footer */}
-          <Footer />
+          {/* Footer: solo en Perfil */}
+          {currentView === 'profile' && <Footer />}
 
         </div>
 
@@ -256,9 +264,11 @@ const TrackerMainApp: React.FC = () => {
 
 export function App() {
   return (
-    <MCUProvider>
-      <TrackerMainApp />
-    </MCUProvider>
+    <MotionConfig reducedMotion="user">
+      <MCUProvider>
+        <TrackerMainApp />
+      </MCUProvider>
+    </MotionConfig>
   );
 }
 

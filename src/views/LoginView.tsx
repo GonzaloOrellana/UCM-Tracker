@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { AlertCircle, CheckCircle2, Compass } from 'lucide-react';
 import { useMCU } from '../context/MCUContext';
+import { fadeUp } from '../utils/motion';
 
 interface LoginViewProps {
   onContinueAsGuest: () => void;
@@ -98,13 +99,14 @@ export const LoginView: React.FC<LoginViewProps> = ({ onContinueAsGuest, onForgo
       <div className="relative z-10 w-full max-w-[400px] flex flex-col items-center my-auto pt-4 pb-8">
 
         <motion.div
-          initial={{ opacity: 0, y: 20, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          {...fadeUp(0.08, { y: 26, scale: 0.97, duration: 1.15 })}
           className="w-full bg-[#141520]/75 backdrop-blur-3xl rounded-[32px] p-7 sm:p-8 border border-white/[0.08] border-t-white/[0.18] border-b-black/80 shadow-[0_30px_90px_-15px_rgba(0,0,0,0.9),inset_0_1px_1px_rgba(255,255,255,0.15)] relative overflow-hidden"
         >
 
-          <div className="flex flex-col items-center justify-center mb-6">
+          <motion.div
+            {...fadeUp(0.24, { y: 16, duration: 1.0 })}
+            className="flex flex-col items-center justify-center mb-6"
+          >
             <img
               src="/logo-marvel-tracker.png"
               alt="Marvel Tracker"
@@ -113,9 +115,13 @@ export const LoginView: React.FC<LoginViewProps> = ({ onContinueAsGuest, onForgo
             <p className="font-sans text-xs text-zinc-400 font-normal">
               {mode === 'login' ? 'Accede a tu cuenta de seguimiento' : 'Crea tu perfil y guarda tu progreso'}
             </p>
-          </div>
+          </motion.div>
 
-          <form onSubmit={handleSubmit} className="space-y-3.5">
+          <motion.form
+            {...fadeUp(0.38, { y: 18, duration: 1.0 })}
+            onSubmit={handleSubmit}
+            className="space-y-3.5"
+          >
 
             {errorMsg && (
               <div className="p-3 rounded-2xl bg-rose-950/70 border border-rose-500/30 text-rose-200 font-sans text-xs flex items-center gap-2.5 text-left shadow-inner">
@@ -264,14 +270,12 @@ export const LoginView: React.FC<LoginViewProps> = ({ onContinueAsGuest, onForgo
               )}
             </div>
 
-          </form>
+          </motion.form>
 
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+          {...fadeUp(0.56, { y: 18, duration: 1.05 })}
           className="flex flex-col items-center justify-center mt-6 space-y-2 text-center"
         >
           <p className="font-sans text-xs text-zinc-400 font-normal tracking-tight">
@@ -293,7 +297,10 @@ export const LoginView: React.FC<LoginViewProps> = ({ onContinueAsGuest, onForgo
 
       </div>
 
-      <div className="relative z-10 flex flex-col sm:flex-row items-center gap-1.5 sm:gap-2.5 text-[11px] text-zinc-500 text-center whitespace-nowrap mt-auto pb-4">
+      <motion.div
+        {...fadeUp(0.72, { y: 14, duration: 1.0 })}
+        className="relative z-10 flex flex-col sm:flex-row items-center gap-1.5 sm:gap-2.5 text-[11px] text-zinc-500 text-center whitespace-nowrap mt-auto pb-4"
+      >
         <span>
           Desarrollado por{' '}
           <a
@@ -323,7 +330,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onContinueAsGuest, onForgo
             Términos
           </button>
         </div>
-      </div>
+      </motion.div>
 
       {showLegalModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
