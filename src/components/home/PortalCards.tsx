@@ -74,7 +74,7 @@ export const MapPortalCard: React.FC<MapPortalCardProps> = ({ kicker, value, cur
   <button
     type="button"
     onClick={onClick}
-    aria-label={`Mapa del UCM · ${kicker === 'FASE' ? `Fase ${value}` : value}`}
+    aria-label={`Sagrada línea · ${kicker === 'FASE' ? `Fase ${value}` : value}`}
     className="relative w-full h-[236px] md:h-[308px] lg:h-[330px] rounded-[28px] overflow-hidden text-left bg-[#0A0806] cursor-pointer group/map border-2 border-transparent hover:border-amber-400 focus-visible:border-amber-400 outline-none transition-colors duration-300"
   >
     <img
@@ -92,7 +92,7 @@ export const MapPortalCard: React.FC<MapPortalCardProps> = ({ kicker, value, cur
     />
 
     <div className="absolute inset-x-4 bottom-4 md:inset-x-6 md:bottom-6">
-      <span className="block font-display font-bold text-[19px] md:text-[24px] text-white">Mapa del UCM</span>
+      <span className="block font-display font-bold text-[19px] md:text-[24px] text-white">Sagrada línea</span>
       {currentTitle && (
         <span className="block mt-1 font-sans text-[11px] text-white/70 truncate">Estás aquí: {currentTitle}</span>
       )}

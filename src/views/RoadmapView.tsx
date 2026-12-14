@@ -338,7 +338,7 @@ const RoadmapCanvasContent: React.FC<RoadmapViewProps> = () => {
           {...fadeDown(0.16, { y: -18, duration: 1.05 })}
           className="pointer-events-auto glass-panel rounded-[26px] h-[60px] pl-5 pr-2 flex items-center justify-between gap-4 shadow-[0_12px_32px_rgba(0,0,0,0.5)] lg:w-[260px] shrink-0"
         >
-          <h1 className="font-display font-bold text-[20px] text-white">Mapa del UCM</h1>
+          <h1 className="font-display font-bold text-[20px] text-white">Sagrada línea</h1>
           <button
             type="button"
             onClick={handleLocate}
