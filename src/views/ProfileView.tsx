@@ -21,6 +21,7 @@ import { GlassIconButton } from '../components/common/GlassIconButton';
 import { ChangePasswordCard } from '../components/profile/ChangePasswordCard';
 import { DeleteAccountModal } from '../components/profile/DeleteAccountModal';
 import { AvatarPickerModal } from '../components/profile/AvatarPicker';
+import { SMOOTH_EASE, fadeUp } from '../utils/motion';
 
 interface ProfileViewProps {
   onExitGuestMode?: () => void;
@@ -69,7 +70,7 @@ const RowPanel: React.FC<{ open: boolean; children: React.ReactNode }> = ({ open
         initial={{ height: 0, opacity: 0 }}
         animate={{ height: 'auto', opacity: 1 }}
         exit={{ height: 0, opacity: 0 }}
-        transition={{ duration: 0.25, ease: 'easeOut' }}
+        transition={{ duration: 0.4, ease: SMOOTH_EASE }}
         className="overflow-hidden"
       >
         <div className="px-4 pb-4 pt-1">{children}</div>
@@ -131,14 +132,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onExitGuestMode, onNav
 
   return (
     <>
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: 'easeOut' }}
-        className="w-full max-w-[1040px] mx-auto text-white font-sans pb-6"
-      >
+      <div className="w-full max-w-[1040px] mx-auto text-white font-sans pb-6">
         {/* Encabezado: volver + título */}
-        <div className="relative flex items-center justify-center h-11 mb-5">
+        <motion.div
+          {...fadeUp(0.06, { y: 16, duration: 0.95 })}
+          className="relative flex items-center justify-center h-11 mb-5"
+        >
           <GlassIconButton
             icon={ArrowLeft}
             label="Volver al Inicio"
@@ -146,11 +145,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onExitGuestMode, onNav
             className="absolute left-0 top-0 md:hidden"
           />
           <h1 className="font-display text-lg md:text-xl font-bold tracking-tight">Perfil</h1>
-        </div>
+        </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 items-start">
           {/* 1. Cabecera: avatar, nombre y tipo de cuenta */}
-          <section className="md:col-span-2 glass-card backdrop-blur-xl rounded-3xl shadow-[0_12px_30px_-6px_rgba(0,0,0,0.35)] px-5 pt-6 pb-5 md:p-6 flex flex-col md:flex-row items-center md:items-center gap-4 md:gap-6 text-center md:text-left">
+          <motion.section
+            {...fadeUp(0.18, { y: 22, scale: 0.98, duration: 1.05 })}
+            className="md:col-span-2 glass-card backdrop-blur-xl rounded-3xl shadow-[0_12px_30px_-6px_rgba(0,0,0,0.35)] px-5 pt-6 pb-5 md:p-6 flex flex-col md:flex-row items-center md:items-center gap-4 md:gap-6 text-center md:text-left"
+          >
             <div className="relative shrink-0" style={{ width: 96, height: 96 }}>
               <button
                 type="button"
@@ -180,10 +182,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onExitGuestMode, onNav
               />
             </div>
             <h2 className="min-w-0 max-w-full font-display text-2xl font-bold tracking-tight truncate">{displayName}</h2>
-          </section>
+          </motion.section>
 
           {/* 2. Tu cuenta */}
-          <section className="space-y-3">
+          <motion.section {...fadeUp(0.32, { y: 22, duration: 1.05 })} className="space-y-3">
             <h3 className="font-display text-lg font-bold">Tu cuenta</h3>
             <form
               onSubmit={handleSaveSettings}
@@ -235,11 +237,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onExitGuestMode, onNav
                 {saveSuccess ? 'Cambios guardados' : 'Guardar cambios'}
               </button>
             </form>
-          </section>
+          </motion.section>
 
           {/* 3. Ajustes + sesión */}
           <div className="space-y-5">
-            <section className="space-y-3">
+            <motion.section {...fadeUp(0.46, { y: 22, duration: 1.05 })} className="space-y-3">
               <h3 className="font-display text-lg font-bold">Ajustes</h3>
               <div className="glass-card backdrop-blur-xl rounded-3xl shadow-[0_12px_30px_-6px_rgba(0,0,0,0.35)] py-1 overflow-hidden divide-y divide-white/[0.06]">
                 <div>
@@ -294,20 +296,22 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onExitGuestMode, onNav
                   </RowPanel>
                 </div>
               </div>
-            </section>
+            </motion.section>
 
             {/* Sesión */}
             {user ? (
-              <button
+              <motion.button
+                {...fadeUp(0.58, { y: 20, duration: 1.0 })}
                 type="button"
                 onClick={async () => await logout()}
                 className="glass-dock-btn w-full rounded-full flex items-center justify-center gap-2.5 font-display text-[15px] font-bold text-white cursor-pointer transition-transform active:scale-[0.98] hover:bg-white/[0.08]" style={{ height: 52 }}
               >
                 <LogOut className="w-[18px] h-[18px]" />
                 Cerrar sesión
-              </button>
+              </motion.button>
             ) : (
-              <button
+              <motion.button
+                {...fadeUp(0.58, { y: 20, duration: 1.0 })}
                 type="button"
                 onClick={() => {
                   if (onExitGuestMode) onExitGuestMode();
@@ -317,12 +321,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onExitGuestMode, onNav
               >
                 <LogIn className="w-[18px] h-[18px]" />
                 Iniciar sesión
-              </button>
+              </motion.button>
             )}
 
             {/* Eliminar cuenta (solo cuentas registradas) */}
             {user && (
-              <button
+              <motion.button
+                {...fadeUp(0.7, { y: 20, duration: 1.0 })}
                 type="button"
                 onClick={() => setShowDeleteConfirm(true)}
                 className="w-full flex items-center gap-3 px-4 py-3.5 rounded-[18px] bg-rose-500/[0.06] border border-rose-500/[0.22] text-left cursor-pointer transition-colors hover:bg-rose-500/[0.1]"
@@ -334,11 +339,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onExitGuestMode, onNav
                   <span className="block text-sm font-bold text-rose-400">Eliminar cuenta</span>
                   <span className="block text-xs text-rose-300/70">Borra tus datos y tu progreso para siempre</span>
                 </span>
-              </button>
+              </motion.button>
             )}
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* Delete Account Modal Subcomponent */}
       <DeleteAccountModal

@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AVAILABLE_AVATARS } from '../../data/avatars';
 import { ShieldCheck, X } from 'lucide-react';
+import { SMOOTH_EASE } from '../../utils/motion';
 
 interface AvatarPickerModalProps {
   isOpen: boolean;
@@ -18,8 +19,6 @@ export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({
   onSelectAvatar,
   isLoggedIn,
 }) => {
-  if (!isOpen) return null;
-
   // Mouse Drag-to-Scroll State References
   const isDraggingRef = useRef(false);
   const startXRef = useRef(0);
@@ -80,7 +79,13 @@ export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto pointer-events-auto">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.4, ease: SMOOTH_EASE }}
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto pointer-events-auto"
+        >
           {/* Backdrop Click to Close */}
           <div
             className="absolute inset-0 cursor-pointer"
@@ -90,10 +95,10 @@ export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({
 
           {/* Modal Container */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            initial={{ opacity: 0, scale: 0.95, y: 22 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ duration: 0.25, ease: 'easeOut' }}
+            exit={{ opacity: 0, scale: 0.96, y: 14 }}
+            transition={{ duration: 0.55, ease: SMOOTH_EASE }}
             className="relative z-10 w-full max-w-3xl max-h-[85vh] flex flex-col bg-[#1e2238] border border-white/20 rounded-3xl p-5 sm:p-6 shadow-2xl text-left"
           >
             {/* Header */}
@@ -186,7 +191,7 @@ export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({
             </div>
 
           </motion.div>
-        </div>
+        </motion.div>
       )}
     </AnimatePresence>
   );

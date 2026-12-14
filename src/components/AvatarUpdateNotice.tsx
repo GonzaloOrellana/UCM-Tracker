@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Check, Image as ImageIcon } from 'lucide-react';
 import { useMCU } from '../context/MCUContext';
+import { SMOOTH_EASE } from '../utils/motion';
 
 const STORAGE_KEY = 'marvel_tracker_avatar_update_seen';
 
@@ -27,10 +28,10 @@ export const AvatarUpdateNotice: React.FC = () => {
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          initial={{ y: 50, opacity: 0 }}
+          initial={{ y: 40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 50, opacity: 0 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          exit={{ y: 40, opacity: 0 }}
+          transition={{ duration: 0.9, delay: 0.4, ease: SMOOTH_EASE }}
           className="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-lg z-40 bg-[#141625]/95 backdrop-blur-2xl border border-white/20 rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.6)] text-white p-4 sm:p-5 pointer-events-auto"
         >
           <div className="flex items-start gap-3.5">

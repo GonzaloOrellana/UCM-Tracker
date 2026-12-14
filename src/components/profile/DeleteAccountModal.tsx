@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertTriangle, Trash2 } from 'lucide-react';
+import { SMOOTH_EASE } from '../../utils/motion';
 
 interface DeleteAccountModalProps {
   isOpen: boolean;
@@ -18,11 +19,18 @@ export const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.4, ease: SMOOTH_EASE }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
+        >
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+            initial={{ opacity: 0, scale: 0.95, y: 18 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 10 }}
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            transition={{ duration: 0.55, ease: SMOOTH_EASE }}
             className="w-full max-w-md bg-[#1D1F31] border border-white/20 p-6 rounded-2xl shadow-2xl space-y-4 text-left font-sans text-white"
           >
             <div className="flex items-center gap-3">
@@ -60,7 +68,7 @@ export const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
               </button>
             </div>
           </motion.div>
-        </div>
+        </motion.div>
       )}
     </AnimatePresence>
   );
