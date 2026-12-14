@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { User } from '@supabase/supabase-js';
 import { getSupabaseClient } from '../lib/supabase';
 import { UserSettings } from '../types/mcu';
@@ -13,6 +13,7 @@ interface UseMCUAuthProps {
 export function useMCUAuth({ settings, updateSettings, onAuthChange, onDeleteSuccess }: UseMCUAuthProps) {
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const lastUserIdRef = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
     const supabase = getSupabaseClient();
@@ -55,7 +56,11 @@ export function useMCUAuth({ settings, updateSettings, onAuthChange, onDeleteSuc
           avatarId: u.user_metadata.avatar_id || settings.avatarId,
         });
       }
-      if (onAuthChange) onAuthChange();
+      const nextUserId = u?.id ?? null;
+      if (nextUserId !== lastUserIdRef.current) {
+        lastUserIdRef.current = nextUserId;
+        if (onAuthChange) onAuthChange();
+      }
     });
 
     return () => subscription.unsubscribe();

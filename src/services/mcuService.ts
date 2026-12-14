@@ -8,16 +8,20 @@ export const mcuService = {
     const supabase = getSupabaseClient();
     if (supabase) {
       try {
-        const { data, error } = await supabase
-          .from('user_progress')
-          .select('item_id, is_watched')
-          .eq('is_watched', true);
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user) {
+          const { data, error } = await supabase
+            .from('user_progress')
+            .select('item_id, is_watched')
+            .eq('user_id', session.user.id)
+            .eq('is_watched', true);
 
-        if (!error && data) {
-          const watchedIds = data.map((row) => row.item_id);
-          // Actualizar localStorage como cache secundario
-          storageService.saveWatchedIds(watchedIds);
-          return watchedIds;
+          if (!error && data) {
+            const watchedIds = data.map((row) => row.item_id);
+            // Actualizar localStorage como cache secundario
+            storageService.saveWatchedIds(watchedIds);
+            return watchedIds;
+          }
         }
       } catch (err) {
         console.warn('Supabase fetchWatchedIds falló, usando localStorage:', err);

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { MCUItem, FilterState, UserSettings, NavView, ProgressStats } from '../types/mcu';
 import { PRODUCTIONS, countsForProgress } from '../data/productions';
 import { storageService, DEFAULT_AVATAR } from '../services/storageService';
@@ -218,6 +218,11 @@ export const MCUProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [activeDetailItem, setActiveDetailItem] = useState<MCUItem | null>(null);
 
   const [watchedIds, setWatchedIds] = useState<Set<string>>(new Set());
+  const watchedIdsRef = useRef<Set<string>>(watchedIds);
+  const applyWatchedIds = useCallback((next: Set<string>) => {
+    watchedIdsRef.current = next;
+    setWatchedIds(next);
+  }, []);
   const [ratings, setRatingsState] = useState<Record<string, number>>({});
   
   const [cookieConsent, setCookieConsent] = useState<'accepted' | 'rejected' | null>(() => {
@@ -256,7 +261,7 @@ export const MCUProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     updateSettings,
     onAuthChange: () => {
       mcuService.fetchWatchedIds().then((watched) => {
-        setWatchedIds(new Set(watched));
+        applyWatchedIds(new Set(watched));
       });
     },
     onDeleteSuccess: () => {
@@ -308,7 +313,7 @@ export const MCUProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setSettings(loadedSettings);
 
       const watched = await mcuService.fetchWatchedIds();
-      setWatchedIds(new Set(watched));
+      applyWatchedIds(new Set(watched));
 
       const loadedRatings = storageService.getRatings();
       setRatingsState(loadedRatings);
@@ -365,16 +370,13 @@ export const MCUProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Actions
   const toggleWatched = useCallback(async (id: string) => {
-    let nextIsWatched = false;
-    setWatchedIds((prev) => {
-      nextIsWatched = !prev.has(id);
-      const next = new Set(prev);
-      if (nextIsWatched) next.add(id);
-      else next.delete(id);
-      return next;
-    });
+    const nextIsWatched = !watchedIdsRef.current.has(id);
+    const next = new Set(watchedIdsRef.current);
+    if (nextIsWatched) next.add(id);
+    else next.delete(id);
+    applyWatchedIds(next);
     await mcuService.toggleWatchedState(id, nextIsWatched);
-  }, []);
+  }, [applyWatchedIds]);
 
   const setRating = useCallback((id: string, rating: number | null) => {
     setRatingsState((prev) => {
@@ -391,10 +393,10 @@ export const MCUProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const resetProgress = useCallback(async () => {
     const allIds = PRODUCTIONS.map((i) => i.id);
-    setWatchedIds(new Set());
+    applyWatchedIds(new Set());
     await mcuService.setMultipleWatchedState(allIds, false);
     storageService.saveRatings({});
-  }, []);
+  }, [applyWatchedIds]);
 
   const effectiveSettings = useMemo<UserSettings>(() => {
     const activeAvatarId = user ? (user.user_metadata?.avatar_id || settings.avatarId) : settings.avatarId;
