@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { ArcReactorBack, ArcReactorFront } from './ArcReactorFaces';
+import { ARC_LAYERS, ArcReactorBack, ArcReactorLayer } from './ArcReactorFaces';
 
 interface ProgressGaugeProps {
   watched: number;
@@ -7,8 +7,8 @@ interface ProgressGaugeProps {
   percentage: number;
 }
 
-const THICKNESS = 14; // grosor del canto de la medalla (px)
-const EDGE_LAYERS = 14;
+const THICKNESS = 16; // grosor del canto de la medalla (px)
+const EDGE_LAYERS = 16;
 const FRICTION = 0.955;
 const DRAG_FACTOR = 0.55; // grados por píxel arrastrado
 
@@ -215,24 +215,49 @@ export const ProgressGauge: React.FC<ProgressGaugeProps> = ({ watched, total, pe
             );
           })}
 
-          {/* Frente */}
-          <div
-            className="absolute inset-0 rounded-full overflow-hidden"
-            style={{ transform: `translateZ(${THICKNESS / 2}px)`, backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
-          >
-            <ArcReactorFront uid={uid} percentage={pct} lit={lit} />
+          {/* Frente en capas: cada pieza a su altura, así al girar se ve el relieve */}
+          {ARC_LAYERS.map(({ layer, z }) => (
             <div
-              ref={sheenRef}
-              aria-hidden="true"
-              className="absolute inset-0 rounded-full pointer-events-none mix-blend-screen"
+              key={layer}
+              className="absolute inset-0 pointer-events-none"
               style={{
-                background: 'linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.55) 48%, transparent 66%)',
-                backgroundSize: '250% 100%',
-                backgroundPosition: '50% 50%',
-                opacity: 0.12,
+                transform: `translateZ(${THICKNESS / 2 + z}px)`,
+                backfaceVisibility: 'hidden',
+                WebkitBackfaceVisibility: 'hidden',
+              }}
+            >
+              <ArcReactorLayer uid={uid} layer={layer} percentage={pct} lit={lit} />
+            </div>
+          ))}
+          {/* Pared del bisel: une la placa de fondo con el aro exterior elevado */}
+          {[1.5, 3, 4.5].map((z) => (
+            <div
+              key={`rim-${z}`}
+              aria-hidden="true"
+              className="absolute inset-0 rounded-full pointer-events-none"
+              style={{
+                transform: `translateZ(${THICKNESS / 2 + z}px)`,
+                border: '6px solid #4B5662',
+                backfaceVisibility: 'hidden',
+                WebkitBackfaceVisibility: 'hidden',
               }}
             />
-          </div>
+          ))}
+          {/* Reflejo que recorre la cara según el ángulo */}
+          <div
+            ref={sheenRef}
+            aria-hidden="true"
+            className="absolute inset-0 rounded-full pointer-events-none"
+            style={{
+              transform: `translateZ(${THICKNESS / 2 + 12}px)`,
+              backfaceVisibility: 'hidden',
+              WebkitBackfaceVisibility: 'hidden',
+              background: 'linear-gradient(115deg, transparent 32%, rgba(255,255,255,0.4) 48%, transparent 64%)',
+              backgroundSize: '250% 100%',
+              backgroundPosition: '50% 50%',
+              opacity: 0.12,
+            }}
+          />
 
           {/* Dorso */}
           <div
@@ -247,7 +272,7 @@ export const ProgressGauge: React.FC<ProgressGaugeProps> = ({ watched, total, pe
             <div
               ref={backSheenRef}
               aria-hidden="true"
-              className="absolute inset-0 rounded-full pointer-events-none mix-blend-screen"
+              className="absolute inset-0 rounded-full pointer-events-none"
               style={{
                 background: 'linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.6) 48%, transparent 66%)',
                 backgroundSize: '250% 100%',
