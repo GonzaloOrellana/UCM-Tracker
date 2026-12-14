@@ -150,11 +150,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onExitGuestMode, onNav
               type="button"
               onClick={() => setIsAvatarPickerOpen(true)}
               className="block w-full h-full rounded-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-              style={{ padding: 5, background: 'linear-gradient(135deg, #E62429 0%, rgba(200,29,37,0.35) 100%)' }}
               title="Cambiar foto"
               aria-label="Cambiar foto de perfil"
             >
-              <span className="block w-full h-full rounded-full overflow-hidden bg-[#080911] ring-[3px] ring-[#0B0C15]">
+              <span className="block w-full h-full rounded-full overflow-hidden bg-[#080911]">
                 {settings.profilePicUrl ? (
                   <img src={settings.profilePicUrl} alt={displayName} className="block w-full h-full object-cover" style={{ width: '100%', height: '100%' }} />
                 ) : (
