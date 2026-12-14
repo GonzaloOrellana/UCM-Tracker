@@ -39,22 +39,25 @@ export const DoomsdayPortalCard: React.FC<DoomsdayPortalCardProps> = ({ percenta
       />
 
       <div className="absolute inset-x-4 bottom-4 md:inset-x-6 md:bottom-6">
-        <span className="block font-display font-semibold text-[13px] md:text-[14px] text-white/90">Camino a Doomsday</span>
-        <span className="block mt-1.5 font-display font-extrabold text-white text-[30px] md:text-[32px] leading-none">
-          {percentage}
-          <span className="text-[13px] font-semibold ml-0.5">%</span>
+        <span className="block font-display font-bold text-[19px] md:text-[24px] leading-tight text-white">
+          Camino a Doomsday
         </span>
-        <span className="block mt-3 h-1.5 rounded-full bg-white/15 overflow-hidden">
-          <motion.span
-            className="block h-full rounded-full bg-[#34D399] shadow-[0_0_8px_rgba(52,211,153,0.8)]"
-            initial={{ width: '0%' }}
-            animate={{ width: `${percentage}%` }}
-            transition={{
-              duration: isInitialMount.current ? 1.45 : 0.9,
-              delay: isInitialMount.current ? 0.85 : 0,
-              ease: SMOOTH_EASE,
-            }}
-          />
+        <span className="mt-2.5 flex items-center gap-2.5">
+          <span className="block flex-1 h-1.5 rounded-full bg-white/15 overflow-hidden">
+            <motion.span
+              className="block h-full rounded-full bg-[#34D399] shadow-[0_0_8px_rgba(52,211,153,0.8)]"
+              initial={{ width: '0%' }}
+              animate={{ width: `${percentage}%` }}
+              transition={{
+                duration: isInitialMount.current ? 1.45 : 0.9,
+                delay: isInitialMount.current ? 0.85 : 0,
+                ease: SMOOTH_EASE,
+              }}
+            />
+          </span>
+          <span className="font-sans font-semibold text-[11px] md:text-[12px] text-white/70 tabular-nums shrink-0 leading-none">
+            {percentage}%
+          </span>
         </span>
       </div>
     </button>

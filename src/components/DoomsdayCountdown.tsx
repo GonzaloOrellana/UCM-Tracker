@@ -104,23 +104,26 @@ export const DoomsdayCountdown: React.FC<DoomsdayCountdownProps> = ({ compact = 
       <div
         role="timer"
         aria-label={`Faltan ${timeLeft.months} meses, ${timeLeft.days} días, ${timeLeft.hours} horas y ${timeLeft.minutes} minutos para Avengers: Doomsday`}
-        className="relative flex items-start gap-[3px] sm:gap-1 select-none"
+        style={{ containerType: 'inline-size' }}
+        className="relative w-full select-none"
       >
-        {UNITS.map((u, i) => (
-          <React.Fragment key={u.key}>
-            {i > 0 && (
-              <span className="font-display text-sm sm:text-base font-light leading-none text-emerald-400/40">:</span>
-            )}
-            <div className="flex min-w-[22px] sm:min-w-[26px] flex-col items-center">
-              <span className="font-display text-sm sm:text-base font-bold leading-none tracking-wide text-white tabular-nums drop-shadow-[0_0_10px_rgba(255,255,255,0.35)]">
-                {timeLeft[u.key]}
-              </span>
-              <span className="mt-1 font-display text-[7px] sm:text-[8px] font-semibold uppercase leading-none tracking-[0.12em] text-zinc-400">
-                {u.short}
-              </span>
-            </div>
-          </React.Fragment>
-        ))}
+        <div className="flex items-start justify-between max-w-[184px]">
+          {UNITS.map((u, i) => (
+            <React.Fragment key={u.key}>
+              {i > 0 && (
+                <span className="font-display text-[length:clamp(10px,9.5cqi,16px)] font-light leading-none text-emerald-400/40">:</span>
+              )}
+              <div className="flex flex-col items-center">
+                <span className="font-display text-[length:clamp(10px,9.5cqi,16px)] font-bold leading-none tracking-wide text-white tabular-nums drop-shadow-[0_0_10px_rgba(255,255,255,0.35)]">
+                  {timeLeft[u.key]}
+                </span>
+                <span className="mt-1 font-display text-[length:clamp(5.5px,4.5cqi,8px)] font-semibold uppercase leading-none tracking-[0.08em] text-zinc-400">
+                  {u.short}
+                </span>
+              </div>
+            </React.Fragment>
+          ))}
+        </div>
       </div>
     );
   }

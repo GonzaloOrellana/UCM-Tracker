@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { MCUItem } from '../../types/mcu';
 import { fadeUp } from '../../utils/motion';
+import { DoomsdayCountdown } from '../DoomsdayCountdown';
 
 interface UpcomingReleasesProps {
   items: MCUItem[];
@@ -11,7 +12,6 @@ interface UpcomingReleasesProps {
 }
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-const TYPE_LABEL: Record<string, string> = { movie: 'Película', series: 'Serie', special: 'Especial' };
 
 /** "18 dic 2026" si la fecha es exacta; "Mar 2027" si solo se conoce el mes. */
 export const formatReleaseChip = (item: MCUItem): string => {
@@ -22,7 +22,7 @@ export const formatReleaseChip = (item: MCUItem): string => {
   return `${parseInt(d, 10)} ${month} ${y}`;
 };
 
-/** Próximos estrenos: carrusel de pósters con la fecha en un chip glass. */
+/** Próximos estrenos: carrusel de pósters con fecha de estreno y contador para Doomsday. */
 export const UpcomingReleases: React.FC<UpcomingReleasesProps> = ({ items, onOpenDetail, baseDelay = 0.78 }) => {
   const trackRef = useRef<HTMLDivElement>(null);
 
@@ -62,7 +62,7 @@ export const UpcomingReleases: React.FC<UpcomingReleasesProps> = ({ items, onOpe
 
       <div
         ref={trackRef}
-        className="flex gap-3 md:gap-5 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory scroll-px-5 md:scroll-px-0 -mx-5 px-5 md:mx-0 md:px-0"
+        className="flex items-start gap-3 md:gap-5 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory scroll-px-5 md:scroll-px-0 -mx-5 px-5 md:mx-0 md:px-0"
       >
         {items.map((item, idx) => (
           <motion.button
@@ -79,12 +79,15 @@ export const UpcomingReleases: React.FC<UpcomingReleasesProps> = ({ items, onOpe
                 loading="lazy"
                 className="w-full h-full object-cover"
               />
-              <span className="absolute top-2 left-2 px-2 py-1 rounded-full bg-black/60 backdrop-blur-md font-sans font-bold text-[10px] text-white leading-none">
-                {formatReleaseChip(item)}
-              </span>
             </div>
             <span className="block mt-1.5 font-sans font-bold text-[12px] text-white truncate">{item.titulo}</span>
-            <span className="block mt-0.5 font-sans text-[11px] text-zinc-400">{TYPE_LABEL[item.tipo]}</span>
+            {item.id === 'up-avengers-doomsday' ? (
+              <div className="mt-1">
+                <DoomsdayCountdown compact />
+              </div>
+            ) : (
+              <span className="block mt-0.5 font-sans text-[11px] text-zinc-400">{formatReleaseChip(item)}</span>
+            )}
           </motion.button>
         ))}
       </div>
