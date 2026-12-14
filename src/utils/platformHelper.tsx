@@ -95,8 +95,9 @@ export function getPlatformInfo(rawUrl?: string, item?: Partial<MCUItem> | null)
     if (isMercadoPlay) {
       return (
         <img
-          src="/logos-plataformas/mercado-libre-logo.png"
+          src="/logos-plataformas/mercado-libre-logo.webp"
           alt="Mercado Libre"
+          decoding="async"
           className={`${sizeClass} object-contain shrink-0 transition-transform group-hover/watch:scale-110`}
         />
       );
@@ -104,8 +105,9 @@ export function getPlatformInfo(rawUrl?: string, item?: Partial<MCUItem> | null)
     if (isPrimeVideo) {
       return (
         <img
-          src="/logos-plataformas/amazon-prime-video.png"
+          src="/logos-plataformas/amazon-prime-video.webp"
           alt="Prime Video"
+          decoding="async"
           className={`${sizeClass} object-contain rounded-xs shrink-0 shadow-2xs transition-transform group-hover/watch:scale-110`}
         />
       );
@@ -114,8 +116,9 @@ export function getPlatformInfo(rawUrl?: string, item?: Partial<MCUItem> | null)
       return (
         <span className={`${sizeClass} rounded-full overflow-hidden shrink-0 flex items-center justify-center transition-transform group-hover/watch:scale-110 shadow-2xs`}>
           <img
-            src="/logos-plataformas/Disney_plus_icon.png"
+            src="/logos-plataformas/Disney_plus_icon.webp"
             alt="Disney+"
+            decoding="async"
             className="w-full h-full object-cover scale-110"
           />
         </span>

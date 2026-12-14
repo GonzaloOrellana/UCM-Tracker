@@ -23,7 +23,7 @@ export const formatReleaseChip = (item: MCUItem): string => {
 };
 
 /** Próximos estrenos: carrusel de pósters con fecha de estreno y contador para Doomsday. */
-export const UpcomingReleases: React.FC<UpcomingReleasesProps> = ({ items, onOpenDetail, baseDelay = 0.78 }) => {
+export const UpcomingReleases: React.FC<UpcomingReleasesProps> = React.memo(({ items, onOpenDetail, baseDelay = 0.78 }) => {
   const trackRef = useRef<HTMLDivElement>(null);
 
   const scroll = (dir: -1 | 1) => {
@@ -77,6 +77,7 @@ export const UpcomingReleases: React.FC<UpcomingReleasesProps> = ({ items, onOpe
                 src={item.urlPoster}
                 alt={item.titulo}
                 loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -93,4 +94,6 @@ export const UpcomingReleases: React.FC<UpcomingReleasesProps> = ({ items, onOpe
       </div>
     </section>
   );
-};
+});
+
+UpcomingReleases.displayName = 'UpcomingReleases';

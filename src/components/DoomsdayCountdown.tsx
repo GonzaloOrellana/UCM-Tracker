@@ -114,7 +114,7 @@ export const DoomsdayCountdown: React.FC<DoomsdayCountdownProps> = ({ compact = 
                 <span className="font-display text-[length:clamp(10px,9.5cqi,16px)] font-light leading-none text-emerald-400/40">:</span>
               )}
               <div className="flex flex-col items-center">
-                <span className="font-display text-[length:clamp(10px,9.5cqi,16px)] font-bold leading-none tracking-wide text-white tabular-nums drop-shadow-[0_0_10px_rgba(255,255,255,0.35)]">
+                <span className="font-display text-[length:clamp(10px,9.5cqi,16px)] font-bold leading-none tracking-wide text-white tabular-nums [text-shadow:0_0_10px_rgba(255,255,255,0.35)]">
                   {timeLeft[u.key]}
                 </span>
                 <span className="mt-1 font-display text-[length:clamp(5.5px,4.5cqi,8px)] font-semibold uppercase leading-none tracking-[0.08em] text-zinc-400">
@@ -140,7 +140,7 @@ export const DoomsdayCountdown: React.FC<DoomsdayCountdownProps> = ({ compact = 
               </span>
             )}
             <div className="flex flex-col items-center min-w-[42px] sm:min-w-[56px] md:min-w-[70px]">
-              <span className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white tracking-wider drop-shadow-[0_0_16px_rgba(255,255,255,0.35)] tabular-nums">
+              <span className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white tracking-wider [text-shadow:0_0_16px_rgba(255,255,255,0.35)] tabular-nums">
                 {timeLeft[u.key]}
               </span>
               <span className="text-[9px] sm:text-[10px] md:text-xs font-semibold text-zinc-400 tracking-[0.22em] sm:tracking-[0.28em] uppercase font-display mt-1 sm:mt-1.5">
@@ -154,8 +154,10 @@ export const DoomsdayCountdown: React.FC<DoomsdayCountdownProps> = ({ compact = 
       {/* Official Marvel Teaser Copyright / Subtitle (Replicating exact trailer layout) */}
       <div className="mt-3 sm:mt-4 flex items-center justify-center gap-2 text-[9px] sm:text-[11px] text-zinc-400/90 tracking-widest font-display">
         <img
-          src="/vecteezy_marvel-comics-logotype_.jpg"
+          src="/vecteezy_marvel-comics-logotype_.webp"
           alt="Marvel"
+          loading="lazy"
+          decoding="async"
           className="h-3.5 sm:h-4 w-auto object-contain rounded-[2px] shadow-sm select-none"
         />
         <span className="font-medium tracking-[0.22em] uppercase text-zinc-300">

@@ -9,7 +9,7 @@ interface DoomsdayPortalCardProps {
 }
 
 /** Acceso glass a "Camino a Doomsday" con el avance de la preparación. */
-export const DoomsdayPortalCard: React.FC<DoomsdayPortalCardProps> = ({ percentage, imageUrl, onClick }) => {
+export const DoomsdayPortalCard: React.FC<DoomsdayPortalCardProps> = React.memo(({ percentage, imageUrl, onClick }) => {
   const isInitialMount = useRef(true);
 
   useEffect(() => {
@@ -26,6 +26,8 @@ export const DoomsdayPortalCard: React.FC<DoomsdayPortalCardProps> = ({ percenta
         <img
           src={imageUrl}
           alt=""
+          loading="lazy"
+          decoding="async"
           className="absolute inset-0 w-full h-full object-cover object-center"
         />
       )}
@@ -62,7 +64,9 @@ export const DoomsdayPortalCard: React.FC<DoomsdayPortalCardProps> = ({ percenta
       </div>
     </button>
   );
-};
+});
+
+DoomsdayPortalCard.displayName = 'DoomsdayPortalCard';
 
 interface MapPortalCardProps {
   /** "FASE" para fases numeradas, "SAGA" para sagas aparte (Defenders, X-Men…) */
@@ -73,7 +77,7 @@ interface MapPortalCardProps {
 }
 
 /** Acceso al mapa del UCM con la fase actual. */
-export const MapPortalCard: React.FC<MapPortalCardProps> = ({ kicker, value, onClick }) => (
+export const MapPortalCard: React.FC<MapPortalCardProps> = React.memo(({ kicker, value, onClick }) => (
   <button
     type="button"
     onClick={onClick}
@@ -98,4 +102,6 @@ export const MapPortalCard: React.FC<MapPortalCardProps> = ({ kicker, value, onC
       <span className="block font-display font-bold text-[19px] md:text-[24px] text-white">Sagrada línea del tiempo</span>
     </div>
   </button>
-);
+));
+
+MapPortalCard.displayName = 'MapPortalCard';

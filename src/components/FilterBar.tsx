@@ -11,9 +11,9 @@ interface FilterBarProps {
 }
 
 const TYPE_TABS = [
-  { view: 'movies', type: 'movie', label: 'Películas', gem: '/gema-de-realidad.png', glow: '#FB7185', stat: 'movies', noun: 'película' },
-  { view: 'series', type: 'series', label: 'Series', gem: '/gema-de-la-mente.png', glow: '#FBBF24', stat: 'series', noun: 'serie' },
-  { view: 'specials', type: 'special', label: 'Especiales', gem: '/gema-del-espacio.png', glow: '#38BDF8', stat: 'specials', noun: 'especial' },
+  { view: 'movies', type: 'movie', label: 'Películas', gem: '/gema-de-realidad.webp', glow: '#FB7185', stat: 'movies', noun: 'película' },
+  { view: 'series', type: 'series', label: 'Series', gem: '/gema-de-la-mente.webp', glow: '#FBBF24', stat: 'series', noun: 'serie' },
+  { view: 'specials', type: 'special', label: 'Especiales', gem: '/gema-del-espacio.webp', glow: '#38BDF8', stat: 'specials', noun: 'especial' },
 ] as const;
 
 const PRIORITY_FILTERS: {
@@ -156,12 +156,16 @@ export const FilterBar: React.FC<FilterBarProps> = ({ view, onSelectView }) => {
                   <span className="relative w-5 h-5 shrink-0">
                     <span
                       aria-hidden="true"
-                      className="absolute inset-[1px] rounded-full blur-[8px] transition-opacity duration-300"
-                      style={{ backgroundColor: t.glow, opacity: active ? 0.5 : 0.25 }}
+                      className="absolute -inset-1.5 rounded-full pointer-events-none transition-opacity duration-300"
+                      style={{
+                        background: `radial-gradient(closest-side, ${t.glow} 0%, transparent 100%)`,
+                        opacity: active ? 0.5 : 0.25,
+                      }}
                     />
                     <img
                       src={t.gem}
                       alt=""
+                      decoding="async"
                       className={`relative w-5 h-5 object-contain transition-opacity duration-300 ${active ? '' : 'opacity-60'}`}
                     />
                   </span>

@@ -203,7 +203,7 @@ const TrackerMainApp: React.FC = () => {
             >
               {currentView === 'dashboard' && (
                 <DashboardView
-                  onNavigate={(v) => setCurrentView(v)}
+                  onNavigate={setCurrentView}
                 />
               )}
 

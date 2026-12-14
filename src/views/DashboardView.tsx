@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useMCU } from '../context/MCUContext';
 import { MCUItem, NavView } from '../types/mcu';
@@ -80,6 +80,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
         ? `¿Seguimos con ${shortGroupName(currentGroup)}?`
         : '¿Seguimos con tu maratón?';
 
+  const handleMarkWatched = useCallback((item: MCUItem) => toggleWatched(item.id), [toggleWatched]);
+  const handleNavigateUpcoming = useCallback(() => onNavigate('upcoming'), [onNavigate]);
+  const handleNavigateDoomsday = useCallback(() => onNavigate('doomsday'), [onNavigate]);
+  const handleNavigateRoadmap = useCallback(() => onNavigate('roadmap'), [onNavigate]);
+
   return (
     <div className="select-none w-full max-w-[1376px] 3xl:max-w-[1720px] mx-auto">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 md:gap-6 lg:gap-x-12 lg:gap-y-6">
@@ -117,9 +122,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
             list={nextUpList}
             index={nextUpIndex}
             onChangeIndex={setNextUpIndex}
-            onMarkWatched={(item) => toggleWatched(item.id)}
+            onMarkWatched={handleMarkWatched}
             onOpenDetail={openDetailModal}
-            onNavigateUpcoming={() => onNavigate('upcoming')}
+            onNavigateUpcoming={handleNavigateUpcoming}
             baseDelay={0.3}
           />
         </div>
@@ -129,8 +134,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
           <motion.div {...fadeUp(0.52, { y: 24, scale: 0.98, duration: 1.1 })}>
             <DoomsdayPortalCard
               percentage={doomsdayPct}
-              imageUrl="/doomsday-card.jpg"
-              onClick={() => onNavigate('doomsday')}
+              imageUrl="/doomsday-card.webp"
+              onClick={handleNavigateDoomsday}
             />
           </motion.div>
           <motion.div {...fadeUp(0.68, { y: 24, scale: 0.98, duration: 1.1 })}>
@@ -138,7 +143,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
               kicker={portalLabel.kicker}
               value={portalLabel.value}
               currentTitle={current?.titulo}
-              onClick={() => onNavigate('roadmap')}
+              onClick={handleNavigateRoadmap}
             />
           </motion.div>
         </div>

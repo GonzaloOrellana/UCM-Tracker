@@ -119,7 +119,7 @@ export const NextUpStack: React.FC<NextUpStackProps> = ({
             title={`Ir a ${item.titulo}`}
             className="relative w-full h-full rounded-3xl overflow-hidden border border-white/[0.14] text-left cursor-pointer transition-transform duration-300 hover:-translate-y-1 block"
           >
-            <img src={horizontalPoster(item)} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            <img src={horizontalPoster(item)} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-b from-[#0D0E17]/55 to-[#0D0E17]/90" />
             <div
               className="absolute inset-0"
@@ -180,6 +180,7 @@ export const NextUpStack: React.FC<NextUpStackProps> = ({
           <img
             src={horizontalPoster(current)}
             alt={current.titulo}
+            decoding="async"
             className="absolute inset-0 w-full h-full object-cover object-[70%_center] transition-transform duration-700 group-hover/hero:scale-105"
             onError={(e) => {
               if (e.currentTarget.src !== current.urlPoster) e.currentTarget.src = current.urlPoster;

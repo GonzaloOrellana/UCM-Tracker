@@ -10,13 +10,13 @@ interface GemMetricsProps {
 }
 
 const METRICS = [
-  { key: 'movies', label: 'Películas', gem: '/gema-de-realidad.png', glow: '#FB7185', view: 'movies' },
-  { key: 'series', label: 'Series', gem: '/gema-de-la-mente.png', glow: '#FBBF24', view: 'series' },
-  { key: 'specials', label: 'Especiales', gem: '/gema-del-espacio.png', glow: '#38BDF8', view: 'specials' },
+  { key: 'movies', label: 'Películas', gem: '/gema-de-realidad.webp', glow: '#FB7185', view: 'movies' },
+  { key: 'series', label: 'Series', gem: '/gema-de-la-mente.webp', glow: '#FBBF24', view: 'series' },
+  { key: 'specials', label: 'Especiales', gem: '/gema-del-espacio.webp', glow: '#38BDF8', view: 'specials' },
 ] as const;
 
 /** Avance por tipo, cada uno con su gema del infinito. */
-export const GemMetrics: React.FC<GemMetricsProps> = ({ stats, onNavigate, baseDelay = 0.4 }) => (
+export const GemMetrics: React.FC<GemMetricsProps> = React.memo(({ stats, onNavigate, baseDelay = 0.4 }) => (
   <div className="flex items-center justify-between px-3.5 py-1 w-full max-w-[357px] mx-auto">
     {METRICS.map((m, i) => (
       <React.Fragment key={m.key}>
@@ -39,10 +39,13 @@ export const GemMetrics: React.FC<GemMetricsProps> = ({ stats, onNavigate, baseD
           <span className="relative w-9 h-9 flex items-center justify-center shrink-0">
             <span
               aria-hidden="true"
-              className="absolute inset-[3px] rounded-full blur-[10px]"
-              style={{ backgroundColor: m.glow, opacity: 0.45 }}
+              className="absolute -inset-1.5 rounded-full pointer-events-none"
+              style={{
+                background: `radial-gradient(closest-side, ${m.glow} 0%, transparent 100%)`,
+                opacity: 0.45,
+              }}
             />
-            <img src={m.gem} alt="" className="relative w-[30px] h-[30px] object-contain" />
+            <img src={m.gem} alt="" decoding="async" className="relative w-[30px] h-[30px] object-contain" />
           </span>
           <span className="flex flex-col items-start leading-none">
             <span className="font-sans text-[10px] text-zinc-400">{m.label}</span>
@@ -54,4 +57,6 @@ export const GemMetrics: React.FC<GemMetricsProps> = ({ stats, onNavigate, baseD
       </React.Fragment>
     ))}
   </div>
-);
+));
+
+GemMetrics.displayName = 'GemMetrics';

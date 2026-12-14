@@ -68,8 +68,9 @@ export const DoomsdayRoadmapView: React.FC<DoomsdayRoadmapViewProps> = () => {
 
         <div className="relative flex items-center justify-center w-full h-[140px] sm:h-[190px] md:h-[250px] lg:h-[310px] xl:h-[360px] overflow-hidden">
           <img
-            src="/logoAvengersDoomsday.png"
+            src="/logoAvengersDoomsday.webp"
             alt="Marvel Studios Avengers: Doomsday"
+            decoding="async"
             className="w-auto h-[240px] sm:h-[330px] md:h-[430px] lg:h-[530px] xl:h-[620px] max-w-none object-contain select-none pointer-events-none drop-shadow-[0_0_8px_rgba(16,185,129,0.05)]"
           />
         </div>

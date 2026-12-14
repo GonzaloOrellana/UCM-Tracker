@@ -35,8 +35,9 @@ export const Topbar: React.FC<TopbarProps> = ({
           onClick={() => onSelectView('dashboard')}
         >
           <img
-            src="/logo-marvel-tracker.png"
+            src="/logo-marvel-tracker.webp"
             alt="Marvel Tracker"
+            decoding="async"
             className="h-8 sm:h-11 md:h-12 w-auto object-contain transition-transform hover:scale-105"
           />
         </motion.div>

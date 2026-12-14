@@ -106,8 +106,9 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
           {/* Header Brand & Title */}
           <motion.div {...fadeUp(0.24, { y: 16, duration: 1.0 })} className="text-center space-y-3">
             <img
-              src="/logo-marvel-tracker.png"
+              src="/logo-marvel-tracker.webp"
               alt="Marvel Tracker"
+              decoding="async"
               className="h-11 sm:h-14 w-auto mx-auto object-contain"
             />
             <div>

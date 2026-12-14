@@ -74,11 +74,12 @@ export const LoginView: React.FC<LoginViewProps> = ({ onContinueAsGuest, onForgo
 
       {/* Responsive Cinematic Wallpaper (Native single-asset load via picture element) */}
       <picture className="absolute inset-0 pointer-events-none overflow-hidden">
-        <source media="(max-width: 639px)" srcSet="/uatu-vigilante-responsive.png" />
+        <source media="(max-width: 639px)" srcSet="/uatu-vigilante-responsive.webp" />
         <img
-          src="/uatu-vigilante.png"
+          src="/uatu-vigilante.webp"
           alt=""
           aria-hidden="true"
+          decoding="async"
           className="w-full h-full object-cover scale-105 opacity-75 sm:opacity-70 select-none"
         />
       </picture>
@@ -87,8 +88,14 @@ export const LoginView: React.FC<LoginViewProps> = ({ onContinueAsGuest, onForgo
       <div className="absolute inset-0 bg-gradient-to-t from-[#040714] via-black/40 to-[#040714]/80 pointer-events-none" />
       <div className="absolute inset-0 bg-radial from-transparent via-black/30 to-[#040714]/90 pointer-events-none" />
 
-      {/* Deep Radial Nebula Behind Central Card */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[650px] bg-gradient-to-tr from-violet-900/20 via-red-900/15 to-transparent rounded-full blur-[120px] pointer-events-none" />
+      {/* Deep Radial Nebula Behind Central Card (pure radial-gradient, 0 blur filter cost) */}
+      <div
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[780px] h-[780px] max-w-[140vw] rounded-full pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(closest-side, rgba(88,28,135,0.22) 0%, rgba(127,29,29,0.14) 42%, rgba(127,29,29,0) 100%)',
+        }}
+      />
 
       {/* Horizontal Horizon Laser Filament Line (Matching Reference Image) */}
       <div className="absolute top-1/2 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/[0.12] to-transparent pointer-events-none -translate-y-6" />
@@ -100,7 +107,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onContinueAsGuest, onForgo
 
         <motion.div
           {...fadeUp(0.08, { y: 26, scale: 0.97, duration: 1.15 })}
-          className="w-full bg-[#141520]/75 backdrop-blur-3xl rounded-[32px] p-7 sm:p-8 border border-white/[0.08] border-t-white/[0.18] border-b-black/80 shadow-[0_30px_90px_-15px_rgba(0,0,0,0.9),inset_0_1px_1px_rgba(255,255,255,0.15)] relative overflow-hidden"
+          className="w-full bg-[#141520]/80 sm:bg-[#141520]/75 backdrop-blur-xl sm:backdrop-blur-3xl rounded-[32px] p-7 sm:p-8 border border-white/[0.08] border-t-white/[0.18] border-b-black/80 shadow-[0_30px_90px_-15px_rgba(0,0,0,0.9),inset_0_1px_1px_rgba(255,255,255,0.15)] relative overflow-hidden"
         >
 
           <motion.div
@@ -108,8 +115,9 @@ export const LoginView: React.FC<LoginViewProps> = ({ onContinueAsGuest, onForgo
             className="flex flex-col items-center justify-center mb-6"
           >
             <img
-              src="/logo-marvel-tracker.png"
+              src="/logo-marvel-tracker.webp"
               alt="Marvel Tracker"
+              decoding="async"
               className="h-10 sm:h-12 w-auto object-contain mb-2 drop-shadow-md"
             />
             <p className="font-sans text-xs text-zinc-400 font-normal">

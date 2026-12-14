@@ -72,7 +72,7 @@ export const InfinityVaultCard: React.FC<InfinityVaultCardProps> = ({ stats, onN
               <div className="w-6 h-6 sm:w-7 sm:h-7 xl:w-8 xl:h-8 rounded-full neu-gem-socket p-1 flex items-center justify-center shrink-0 relative">
                 <div className="absolute inset-1 rounded-full bg-red-500/20 blur-xs pointer-events-none group-hover/row:scale-110 transition-transform" />
                 <img
-                  src="/gema-de-realidad.png"
+                  src="/gema-de-realidad.webp"
                   alt="Películas"
                   className="w-full h-full object-contain relative z-10 drop-shadow-[0_3px_5px_rgba(0,0,0,0.8)] group-hover/row:scale-105 transition-transform"
                 />
@@ -103,7 +103,7 @@ export const InfinityVaultCard: React.FC<InfinityVaultCardProps> = ({ stats, onN
               <div className="w-6 h-6 sm:w-7 sm:h-7 xl:w-8 xl:h-8 rounded-full neu-gem-socket p-1 flex items-center justify-center shrink-0 relative">
                 <div className="absolute inset-1 rounded-full bg-amber-400/20 blur-xs pointer-events-none group-hover/row:scale-110 transition-transform" />
                 <img
-                  src="/gema-de-la-mente.png"
+                  src="/gema-de-la-mente.webp"
                   alt="Series"
                   className="w-full h-full object-contain relative z-10 drop-shadow-[0_3px_5px_rgba(0,0,0,0.8)] group-hover/row:scale-105 transition-transform"
                 />
@@ -134,7 +134,7 @@ export const InfinityVaultCard: React.FC<InfinityVaultCardProps> = ({ stats, onN
               <div className="w-6 h-6 sm:w-7 sm:h-7 xl:w-8 xl:h-8 rounded-full neu-gem-socket p-1 flex items-center justify-center shrink-0 relative">
                 <div className="absolute inset-1 rounded-full bg-sky-400/20 blur-xs pointer-events-none group-hover/row:scale-110 transition-transform" />
                 <img
-                  src="/gema-del-espacio.png"
+                  src="/gema-del-espacio.webp"
                   alt="Especiales"
                   className="w-full h-full object-contain relative z-10 drop-shadow-[0_3px_5px_rgba(0,0,0,0.8)] group-hover/row:scale-105 transition-transform"
                 />
