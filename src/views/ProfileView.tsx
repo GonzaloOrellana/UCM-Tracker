@@ -125,7 +125,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onExitGuestMode, onNav
 
   return (
     <>
-      <div className="w-full max-w-[1040px] mx-auto text-white font-sans pb-6">
+      <div className="w-full max-w-[1040px] 3xl:max-w-[1280px] mx-auto text-white font-sans pb-6">
         {/* Encabezado: volver + título */}
         <motion.div
           {...fadeUp(0.06, { y: 16, duration: 0.95 })}
@@ -137,20 +137,20 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onExitGuestMode, onNav
             onClick={() => onNavigate?.('dashboard')}
             className="absolute left-0 top-0 md:hidden"
           />
-          <h1 className="font-display text-lg md:text-xl font-bold tracking-tight">Perfil</h1>
+          <h1 className="font-display text-lg md:text-xl 3xl:text-2xl font-bold tracking-tight">Perfil</h1>
         </motion.div>
 
         {/* 1. Cabecera sin caja: avatar, saludo y nombre */}
         <motion.section
           {...fadeUp(0.18, { y: 22, scale: 0.98, duration: 1.05 })}
-          className="flex flex-col items-center text-center gap-4 mb-8"
+          className="flex flex-col items-center text-center gap-4 mb-8 3xl:mb-10"
         >
-          <div className="relative shrink-0" style={{ width: 96, height: 96 }}>
+          <div className="relative shrink-0 w-24 h-24 3xl:w-[120px] 3xl:h-[120px]">
             <button
               type="button"
               onClick={() => setIsAvatarPickerOpen(true)}
-              className="block rounded-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-              style={{ width: 96, height: 96, padding: 5, background: 'linear-gradient(135deg, #E62429 0%, rgba(200,29,37,0.35) 100%)' }}
+              className="block w-full h-full rounded-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+              style={{ padding: 5, background: 'linear-gradient(135deg, #E62429 0%, rgba(200,29,37,0.35) 100%)' }}
               title="Cambiar foto"
               aria-label="Cambiar foto de perfil"
             >
@@ -174,16 +174,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onExitGuestMode, onNav
             />
           </div>
           <div className="min-w-0 max-w-full">
-            <span className="block text-[13px] text-white/60">Hola,</span>
-            <h2 className="font-display text-[26px] font-bold tracking-tight truncate">{displayName}</h2>
+            <span className="block text-[13px] 3xl:text-[15px] text-white/60">Hola,</span>
+            <h2 className="font-display text-[26px] 3xl:text-[32px] font-bold tracking-tight truncate">{displayName}</h2>
           </div>
         </motion.section>
 
         {/* Dos columnas: tarjetas iguales arriba y botones alineados debajo */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5 md:gap-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 3xl:gap-x-10 gap-y-5 md:gap-y-4 3xl:gap-y-5">
           {/* 2. Tu cuenta */}
           <motion.section {...fadeUp(0.32, { y: 22, duration: 1.05 })} className="order-1 flex flex-col gap-3">
-            <h3 className="font-display text-lg font-bold">Tu cuenta</h3>
+            <h3 className="font-display text-lg 3xl:text-xl font-bold">Tu cuenta</h3>
             <form
               id="profile-form"
               onSubmit={handleSaveSettings}
@@ -226,7 +226,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onExitGuestMode, onNav
 
           {/* 3. Ajustes */}
           <motion.section {...fadeUp(0.46, { y: 22, duration: 1.05 })} className="order-3 md:order-2 flex flex-col gap-3">
-            <h3 className="font-display text-lg font-bold">Ajustes</h3>
+            <h3 className="font-display text-lg 3xl:text-xl font-bold">Ajustes</h3>
             <div className="flex-1 glass-card backdrop-blur-xl rounded-3xl py-1 overflow-hidden divide-y divide-white/[0.06]">
               <div>
                 <SettingsRow
