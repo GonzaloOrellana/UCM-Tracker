@@ -10,21 +10,18 @@ interface TopbarProps {
   onSelectView: (view: NavView) => void;
   onOpenSettingsModal: () => void;
   onExitGuestMode?: () => void;
-  /** Oculta la barra superior en celular (el Inicio trae su propio saludo con avatar) */
-  hideOnMobile?: boolean;
 }
 
 export const Topbar: React.FC<TopbarProps> = ({
   currentView,
   onSelectView,
   onOpenSettingsModal,
-  hideOnMobile = false,
 }) => {
   const { settings } = useMCU();
 
   return (
     <header
-      className={`relative mb-4 md:mb-8 pointer-events-auto shrink-0 ${hideOnMobile ? "hidden md:block" : ""}`}
+      className="sticky top-0 z-40 -mx-5 px-5 pt-[calc(0.625rem+env(safe-area-inset-top))] pb-2.5 sm:-mx-6 sm:px-6 bg-[#040714]/85 backdrop-blur-xl border-b border-white/[0.08] mb-2 md:static md:mx-0 md:px-0 md:pt-0 md:pb-0 md:bg-transparent md:backdrop-blur-none md:border-b-0 md:mb-8 pointer-events-auto shrink-0"
     >
       <div className="flex items-center justify-between gap-2 sm:gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         
@@ -38,13 +35,13 @@ export const Topbar: React.FC<TopbarProps> = ({
             src="/logo-marvel-tracker.webp"
             alt="Marvel Tracker"
             decoding="async"
-            className="h-8 sm:h-11 md:h-12 w-auto object-contain transition-transform hover:scale-105"
+            className="h-6 sm:h-9 md:h-12 w-auto object-contain transition-transform hover:scale-105"
           />
         </motion.div>
 
-        {/* Center: Desktop Navigation Links Capsule (Matching Image Mockup) */}
+        {/* Center: Navigation Links */}
         <nav
-          className="hidden md:flex items-center gap-1 relative lg:justify-self-center"
+          className="flex items-center gap-0.5 sm:gap-1 relative lg:justify-self-center"
           aria-label="Navegación principal"
         >
           {NAV_ITEMS.map((item, idx) => {
@@ -58,8 +55,10 @@ export const Topbar: React.FC<TopbarProps> = ({
                   onSelectView(item.view);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
+                aria-label={item.label}
                 aria-current={isActive ? 'page' : undefined}
-                className="relative h-10 px-4 rounded-full cursor-pointer flex items-center justify-center gap-1.5 transition-all duration-200 select-none z-10 active:scale-95 group"
+                title={item.label}
+                className="relative h-9 w-9 sm:w-auto sm:h-10 sm:px-3 md:px-4 rounded-full cursor-pointer flex items-center justify-center gap-1.5 transition-all duration-200 select-none z-10 active:scale-95 group"
               >
                 <AnimatePresence>
                   {isActive && (
@@ -73,10 +72,10 @@ export const Topbar: React.FC<TopbarProps> = ({
                   )}
                 </AnimatePresence>
                 <IconComponent
-                  className={`w-4 h-4 transition-opacity duration-200 text-white ${isActive ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`}
+                  className={`w-[18px] h-[18px] md:w-4 md:h-4 transition-opacity duration-200 text-white ${isActive ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`}
                   strokeWidth={2}
                 />
-                <span className={`font-display text-[15px] text-white transition-opacity duration-200 ${isActive ? 'font-bold opacity-100' : 'font-semibold opacity-60 group-hover:opacity-100'}`}>
+                <span className={`hidden sm:inline font-display text-[14px] md:text-[15px] text-white transition-opacity duration-200 ${isActive ? 'font-bold opacity-100' : 'font-semibold opacity-60 group-hover:opacity-100'}`}>
                   {item.label}
                 </span>
               </motion.button>
@@ -91,7 +90,7 @@ export const Topbar: React.FC<TopbarProps> = ({
         >
           <button
             onClick={onOpenSettingsModal}
-            className={`flex w-8 h-8 sm:w-10 sm:h-10 rounded-full backdrop-blur-xl transition-all hover:scale-105 active:scale-95 cursor-pointer items-center justify-center shrink-0 relative overflow-hidden group shadow-lg border border-white/20 ${
+            className={`flex w-9 h-9 sm:w-10 sm:h-10 rounded-full backdrop-blur-xl transition-all hover:scale-105 active:scale-95 cursor-pointer items-center justify-center shrink-0 relative overflow-hidden group shadow-lg border border-white/20 ${
               currentView === 'profile'
                 ? 'bg-white text-zinc-950 scale-105 shadow-[0_0_12px_rgba(255,255,255,0.4)]'
                 : 'bg-white/10 hover:bg-white/20 border-t-white/40'

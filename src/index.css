@@ -21,7 +21,7 @@
   body {
     color: #FFFFFF;
     min-height: 100vh;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 }
 
@@ -707,26 +707,6 @@
   border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
-/* Botón flotante de la barra inferior (celular) */
-.glass-dock-btn {
-  background-color: rgba(22, 24, 38, 0.76);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow:
-    0 10px 24px -4px rgba(0, 0, 0, 0.45),
-    inset 0 1px 1px rgba(255, 255, 255, 0.25);
-}
-.glass-dock-btn-active {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.12) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow:
-    0 10px 24px -4px rgba(0, 0, 0, 0.45),
-    inset 0 1px 1px rgba(255, 255, 255, 0.25);
-}
-
 /* Omite layout y pintura de tarjetas fuera del viewport en grillas largas */
 .catalog-card-item {
   content-visibility: auto;
@@ -747,11 +727,6 @@
 /* Póster visto: blanco y negro, sin check */
 .poster-watched {
   filter: grayscale(1) brightness(0.8);
-}
-
-/* Degradado inferior detrás de la barra de navegación del celular */
-.dock-fade {
-  background: linear-gradient(180deg, rgba(4, 7, 20, 0) 0%, rgba(4, 7, 20, 0.85) 70%, rgba(4, 7, 20, 0.95) 100%);
 }
 
 /* Panel del Inicio que solo es tarjeta desde tablet (en celular va sin caja) */

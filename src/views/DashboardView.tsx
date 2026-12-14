@@ -90,23 +90,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 md:gap-6 lg:gap-x-12 lg:gap-y-6">
         {/* Saludo + medidor + gemas */}
         <div className="lg:col-span-4 flex flex-col gap-5 md:gap-6 lg:justify-center lg:px-7">
-          <motion.div {...fadeUp(0.08, { y: 20, duration: 1.05 })} className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigate('profile')}
-              className="md:hidden w-11 h-11 rounded-full overflow-hidden border border-white/25 bg-white/10 shrink-0 cursor-pointer"
-              aria-label="Mi perfil"
-            >
-              {settings.profilePicUrl ? (
-                <img src={settings.profilePicUrl} alt="" className="w-full h-full object-cover" />
-              ) : (
-                <span className="text-sm font-semibold text-white">{settings.userName.charAt(0).toUpperCase()}</span>
-              )}
-            </button>
-            <div className="min-w-0">
-              <p className="font-sans font-bold text-[13px] md:text-sm text-zinc-400 truncate">Hola, {settings.userName}</p>
-              <h1 className="font-display font-bold text-[20px] md:text-[26px] text-white leading-tight">{question}</h1>
-            </div>
+          <motion.div {...fadeUp(0.08, { y: 20, duration: 1.05 })} className="min-w-0">
+            <p className="font-sans font-bold text-[13px] md:text-sm text-zinc-400 truncate">Hola, {settings.userName}</p>
+            <h1 className="font-display font-bold text-[20px] md:text-[26px] text-white leading-tight">{question}</h1>
           </motion.div>
           <motion.div {...fadeUp(0.22, { y: 24, duration: 1.1 })} className="mt-1 md:mt-4 lg:mt-14">
             <ProgressGauge watched={stats.watched} total={stats.total} percentage={stats.percentage} />

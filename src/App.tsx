@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { MCUProvider, useMCU } from './context/MCUContext';
 import { Topbar } from './components/Topbar';
-import { MobileTabBar } from './components/MobileTabBar';
 import { LoginView } from './views/LoginView';
 import { DashboardView } from './views/DashboardView';
 
@@ -179,7 +178,7 @@ const TrackerMainApp: React.FC = () => {
   return (
     <>
       {/* Main Page Container */}
-      <div className="min-h-screen bg-[#040714] text-white font-sans flex flex-col items-center px-5 py-3 sm:p-6 lg:px-6 lg:py-3 xl:px-8 xl:py-4 pb-28 md:pb-6 lg:pb-3 xl:pb-4">
+      <div className="min-h-screen bg-[#040714] text-white font-sans flex flex-col items-center px-5 pt-0 pb-8 sm:px-6 md:py-6 lg:px-6 lg:py-3 xl:px-8 xl:py-4">
         <div
           className="w-full max-w-[1580px] 3xl:max-w-[1800px] flex-1 flex flex-col space-y-2.5 sm:space-y-3.5 xl:space-y-4"
         >
@@ -189,7 +188,6 @@ const TrackerMainApp: React.FC = () => {
             onSelectView={(view) => setCurrentView(view)}
             onOpenSettingsModal={() => setCurrentView('profile')}
             onExitGuestMode={handleExitGuest}
-            hideOnMobile={['dashboard', 'catalog', 'movies', 'series', 'specials', 'roadmap', 'doomsday', 'profile'].includes(currentView)}
           />
 
           {/* Active View Router Content */}
@@ -252,15 +250,6 @@ const TrackerMainApp: React.FC = () => {
         </div>
 
       </div>
-
-      {/* Barra de navegación inferior (solo celular). */}
-      {/* En Perfil no se muestra: se vuelve con la flecha */}
-      {currentView !== 'profile' && (
-        <MobileTabBar
-          currentView={currentView}
-          onSelectView={(view) => setCurrentView(view)}
-        />
-      )}
 
       {/* Floating Modals & Cookie Banner */}
       <DetailModal

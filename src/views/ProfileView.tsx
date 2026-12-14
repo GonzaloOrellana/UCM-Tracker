@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useMCU } from '../context/MCUContext';
 import {
-  ArrowLeft,
   User,
   Mail,
   Lock,
@@ -126,17 +125,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onExitGuestMode, onNav
   return (
     <>
       <div className="w-full max-w-[1040px] 3xl:max-w-[1280px] mx-auto text-white font-sans pb-6">
-        {/* Encabezado: volver + título */}
+        {/* Encabezado: título */}
         <motion.div
           {...fadeUp(0.06, { y: 16, duration: 0.95 })}
           className="relative flex items-center justify-center h-11 mb-5"
         >
-          <GlassIconButton
-            icon={ArrowLeft}
-            label="Volver al Inicio"
-            onClick={() => onNavigate?.('dashboard')}
-            className="absolute left-0 top-0 md:hidden"
-          />
           <h1 className="font-display text-lg md:text-xl 3xl:text-2xl font-bold tracking-tight">Perfil</h1>
         </motion.div>
 
