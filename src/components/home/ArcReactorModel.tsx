@@ -133,28 +133,26 @@ export const ArcReactorModel: React.FC<ModelProps> = ({ uid, percentage, lit }) 
     );
   };
 
-  /* ---------- Costado del cilindro: luz translúcida + cobre ---------- */
+  /* ---------- Carcasa metálica: el canto del cilindro ---------- */
+  const R_CASE = 119.5;
   const wallFacets: React.ReactNode[] = [];
-  const FACETS = 40;
-  const facetW = 2 * Math.PI * R_WALL / FACETS + 0.6;
+  const FACETS = 48;
+  const facetW = (2 * Math.PI * R_CASE) / FACETS + 0.8;
   for (let f = 0; f < FACETS; f++) {
     const deg = (f + 0.5) * (360 / FACETS);
-    const seg = Math.floor(((deg - COIL_HALF_DEG + 360) % 360) / 36);
-    const inCoil = Math.abs(((deg + 18) % 36) - 18) < COIL_HALF_DEG;
-    if (inCoil) continue;
-    const on = segOn(seg);
+    // luz desde arriba a la izquierda: cada cara del canto toma un tono distinto
+    const light = 0.5 + 0.5 * Math.cos(rad(deg + 45));
+    const base = Math.round(70 + 120 * light);
+    const hi = Math.round(Math.min(245, base + 55));
     wallFacets.push(
       <WallFacet
         key={`wall-${f}`}
         deg={deg}
         width={facetW}
-        r={R_WALL}
-        height={DEPTH - 12}
+        r={R_CASE}
+        height={DEPTH}
         style={{
-          background: `linear-gradient(90deg, rgba(10,30,42,0.9), rgba(${on ? '120,230,255' : '30,60,76'},${on ? 0.35 + 0.5 * on : 0.6}) 50%, rgba(10,30,42,0.9))`,
-          borderRadius: 6,
-          transition: `background 0.5s ease ${delay(seg)}`,
-          boxShadow: on ? `0 0 ${10 * on}px rgba(63,212,255,${0.6 * on})` : 'none',
+          background: `linear-gradient(0deg, rgb(${base - 40},${base - 34},${base - 28}) 0%, rgb(${hi},${hi + 4},${hi + 8}) 22%, rgb(${base},${base + 6},${base + 12}) 50%, rgb(${hi},${hi + 4},${hi + 8}) 78%, rgb(${base - 40},${base - 34},${base - 28}) 100%)`,
         }}
       />,
     );
@@ -330,18 +328,6 @@ export const ArcReactorModel: React.FC<ModelProps> = ({ uid, percentage, lit }) 
                 }}
               />
             </Plane>
-            {/* cobre por el costado */}
-            <WallFacet
-              deg={a}
-              width={24}
-              r={R_WALL + 3}
-              height={DEPTH - 2}
-              style={{
-                background: coilWiresV,
-                borderRadius: 3,
-                boxShadow: 'inset 4px 0 6px rgba(0,0,0,0.55), inset -4px 0 6px rgba(0,0,0,0.6)',
-              }}
-            />
             {/* cobre por adentro, hacia el anillo negro */}
             <WallFacet
               deg={a + 180}
@@ -353,6 +339,33 @@ export const ArcReactorModel: React.FC<ModelProps> = ({ uid, percentage, lit }) 
           </React.Fragment>
         );
       })}
+
+      {/* Bisel metálico del frente: tapa el borde de las bobinas como en la versión anterior */}
+      <Plane z={HALF + 0.5}>
+        <Svg>
+          <defs>
+            <linearGradient id={id('bezel')} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#EEF3F7" />
+              <stop offset="40%" stopColor="#97A4B0" />
+              <stop offset="70%" stopColor="#56626E" />
+              <stop offset="100%" stopColor="#262F38" />
+            </linearGradient>
+            <linearGradient id={id('bezel-rev')} x1="1" y1="1" x2="0" y2="0">
+              <stop offset="0%" stopColor="#DDE4EA" />
+              <stop offset="50%" stopColor="#6E7A86" />
+              <stop offset="100%" stopColor="#1C232B" />
+            </linearGradient>
+            <filter id={id('bezel-shadow')} x="-10%" y="-10%" width="120%" height="120%">
+              <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#000" floodOpacity="0.7" />
+            </filter>
+          </defs>
+          <g filter={`url(#${id('bezel-shadow')})`}>
+            <circle cx={C} cy={C} r="114" fill="none" stroke={`url(#${id('bezel')})`} strokeWidth="11" />
+            <circle cx={C} cy={C} r="119.4" fill="none" stroke="#FFFFFF" strokeOpacity="0.45" strokeWidth="1" />
+            <circle cx={C} cy={C} r="108.6" fill="none" stroke={`url(#${id('bezel-rev')})`} strokeWidth="1.6" />
+          </g>
+        </Svg>
+      </Plane>
     </>
   );
 };
