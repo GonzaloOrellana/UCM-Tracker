@@ -183,7 +183,17 @@ export const DetailModal: React.FC<DetailModalProps> = ({ item, onClose }) => {
                         </button>
                       )}
                     </div>
-                    <div className="grid grid-cols-10 gap-1 justify-items-center">
+                    <div className="relative grid grid-cols-10">
+                      {/* Barra que se carga hasta la nota */}
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-0 h-8 rounded-full bg-gradient-to-r from-white/[0.06] to-white/[0.18] transition-[width,opacity] duration-[450ms] ease-out motion-reduce:transition-none pointer-events-none"
+                        style={{
+                          left: 'calc(5% - 16px)',
+                          width: currentRating ? `calc(${(currentRating - 1) * 10}% + 32px)` : '32px',
+                          opacity: currentRating ? 1 : 0,
+                        }}
+                      />
                       {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => {
                         const isSelected = currentRating === num;
                         const isBelow = currentRating != null && num < currentRating;
@@ -192,24 +202,28 @@ export const DetailModal: React.FC<DetailModalProps> = ({ item, onClose }) => {
                             key={num}
                             type="button"
                             onClick={() => setRating(item.id, isSelected ? null : num)}
-                            className={`relative w-8 h-8 rounded-full font-sans text-[13px] cursor-pointer flex items-center justify-center transition-colors ${
-                              isSelected
-                                ? 'text-[#12131A] font-bold'
-                                : isBelow
-                                  ? 'text-white bg-white/[0.12] font-semibold'
-                                  : 'text-white/55 hover:text-white hover:bg-white/[0.08] font-medium'
-                            }`}
+                            className="group relative h-8 flex items-center justify-center cursor-pointer"
                             title={`Puntuar con ${num}`}
                             aria-pressed={isSelected}
                           >
                             {isSelected && (
                               <motion.span
                                 layoutId="activeRatingPill"
-                                className="absolute inset-0 rounded-full bg-white"
+                                className="absolute top-0 left-1/2 -ml-4 w-8 h-8 rounded-full bg-white shadow-[0_2px_10px_rgba(0,0,0,0.35)]"
                                 transition={{ type: 'spring', stiffness: 400, damping: 30, mass: 0.8 }}
                               />
                             )}
-                            <span className="relative">{num}</span>
+                            <span
+                              className={`relative font-sans text-[13px] transition-colors ${
+                                isSelected
+                                  ? 'text-[#12131A] font-bold'
+                                  : isBelow
+                                    ? 'text-white font-semibold'
+                                    : 'text-white/55 group-hover:text-white font-medium'
+                              }`}
+                            >
+                              {num}
+                            </span>
                           </button>
                         );
                       })}
