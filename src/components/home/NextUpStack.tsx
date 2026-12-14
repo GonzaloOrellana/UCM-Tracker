@@ -1,10 +1,11 @@
 import React, { useRef } from 'react';
 import { motion, AnimatePresence, PanInfo } from 'framer-motion';
-import { Check, ChevronDown, ChevronUp, Play, Trophy } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Play } from 'lucide-react';
 import { MCUItem } from '../../types/mcu';
 import { HORIZONTAL_POSTERS } from '../../data/horizontalPosters';
 import { getPlatformInfo } from '../../utils/platformHelper';
 import { SMOOTH_EASE, fadeUp } from '../../utils/motion';
+import { CompletionCard } from './CompletionCard';
 
 interface NextUpStackProps {
   list: MCUItem[];
@@ -75,22 +76,7 @@ export const NextUpStack: React.FC<NextUpStackProps> = ({
   };
 
   if (!current) {
-    return (
-      <motion.div
-        {...fadeUp(baseDelay, { y: 24, scale: 0.98, duration: 1.15 })}
-        className="tactile-bento-card rounded-[26px] p-6 flex flex-col items-center justify-center text-center min-h-[268px] lg:h-full border-amber-500/40"
-      >
-        <Trophy className="w-9 h-9 text-amber-400 mb-2 drop-shadow-[0_0_10px_rgba(245,200,66,0.5)]" />
-        <h3 className="font-display text-xl font-bold text-white">¡Multiverso al 100%!</h3>
-        <p className="text-sm text-zinc-300 mt-1">Completaste todas las producciones disponibles.</p>
-        <button
-          onClick={onNavigateUpcoming}
-          className="mt-4 bg-white text-[#12131A] font-sans font-bold text-sm px-5 py-2.5 rounded-full cursor-pointer active:scale-95 transition-transform"
-        >
-          Ver próximos estrenos
-        </button>
-      </motion.div>
-    );
+    return <CompletionCard baseDelay={baseDelay} />;
   }
 
   // Las dos siguientes, de la más lejana (arriba) a la más cercana
