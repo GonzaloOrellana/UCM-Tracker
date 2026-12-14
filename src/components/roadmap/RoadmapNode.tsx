@@ -69,7 +69,7 @@ export const RoadmapNode = memo(
         style={{
           contain: 'layout',
         }}
-        className={`relative w-[172px] sm:w-[180px] aspect-[2/3] rounded-2xl bg-[#0A0D18] border transition-[opacity,transform,box-shadow,border-color,filter] duration-200 select-none cursor-pointer ${borderAndGlowClasses} ${
+        className={`relative w-[172px] sm:w-[180px] aspect-[2/3] rounded-2xl bg-[#0A0D18] border transition-[opacity,transform,border-color] duration-200 select-none cursor-pointer ${borderAndGlowClasses} ${
           isDimmed
             ? 'opacity-25 filter grayscale-[0.75] scale-95 pointer-events-auto'
             : 'opacity-100'

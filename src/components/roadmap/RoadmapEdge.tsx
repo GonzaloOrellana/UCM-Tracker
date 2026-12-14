@@ -8,7 +8,7 @@ import {
   EdgeLabelRenderer,
   getEdgeCenter,
 } from '@xyflow/react';
-import { getArcColor, getPriorityColor } from '../../data/roadmapTreeData';
+import { getPriorityColor } from '../../data/roadmapTreeData';
 import { StorylineArc, MCUPriority } from '../../types/mcu';
 
 export type RoadmapEdgeData = {
@@ -29,6 +29,44 @@ export type RoadmapEdgeData = {
 };
 
 export type RoadmapEdgeType = Edge<RoadmapEdgeData, 'roadmapEdge'>;
+
+const SHARED_MARKERS = [
+  { id: 'rm-arrow-esencial', color: '#EF4444', opacity: 0.92, size: 6.5 },
+  { id: 'rm-arrow-recomendada', color: '#10B981', opacity: 0.85, size: 6.5 },
+  { id: 'rm-arrow-complementaria', color: '#F59E0B', opacity: 0.85, size: 6.5 },
+  { id: 'rm-arrow-opcional', color: '#71717A', opacity: 0.65, size: 6.5 },
+  { id: 'rm-arrow-prereq-essential', color: '#F59E0B', opacity: 1, size: 8 },
+  { id: 'rm-arrow-prereq-optional', color: '#38BDF8', opacity: 0.96, size: 8 },
+  { id: 'rm-arrow-unlock', color: '#C084FC', opacity: 1, size: 8 },
+  { id: 'rm-arrow-highlight', color: '#00B4FF', opacity: 1, size: 8 },
+] as const;
+
+/** Definición única compartida de flechas SVG para todas las aristas del mapa. */
+export const RoadmapEdgeMarkers: React.FC = memo(() => (
+  <svg
+    aria-hidden="true"
+    style={{ position: 'absolute', top: 0, left: 0, width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none' }}
+  >
+    <defs>
+      {SHARED_MARKERS.map(({ id, color, opacity, size }) => (
+        <marker
+          key={id}
+          id={id}
+          viewBox="0 0 12 12"
+          refX="8"
+          refY="6"
+          markerWidth={size}
+          markerHeight={size}
+          orient="auto-start-reverse"
+        >
+          <path d="M 2 2 L 10 6 L 2 10 L 4 6 Z" fill={color} fillOpacity={opacity} />
+        </marker>
+      ))}
+    </defs>
+  </svg>
+));
+
+RoadmapEdgeMarkers.displayName = 'RoadmapEdgeMarkers';
 
 export const RoadmapEdge = memo(({
   id,
@@ -151,66 +189,47 @@ export const RoadmapEdge = memo(({
   let dashArray: string | undefined =
     priority === 'opcional' ? '6 4' : isLongDistance ? '7 5' : undefined;
 
+  let markerId = `rm-arrow-${priority}`;
   if (isPrerequisitePath) {
     if (isEssential) {
       strokeColor = '#F59E0B'; // Amber oro para prerrequisitos esenciales
       strokeWidth = 5.2;
       opacity = 1;
       dashArray = isLongDistance ? '8 5' : undefined;
+      markerId = 'rm-arrow-prereq-essential';
     } else {
       strokeColor = '#38BDF8'; // Sky Blue para prerrequisitos opcionales
       strokeWidth = 4.4;
       opacity = 0.96;
       dashArray = '6 4';
+      markerId = 'rm-arrow-prereq-optional';
     }
   } else if (isUnlockPath) {
     strokeColor = '#C084FC'; // Púrpura cósmico para desbloqueos posteriores
     strokeWidth = 5.2;
     opacity = 1;
     dashArray = isLongDistance ? '8 5' : undefined;
+    markerId = 'rm-arrow-unlock';
   } else if (isHighlighted) {
     strokeColor = '#00B4FF'; // Cyan eléctrico para ruta activa
     strokeWidth = 5.2;
     opacity = 1;
     dashArray = isLongDistance ? '8 5' : undefined;
+    markerId = 'rm-arrow-highlight';
   } else if (isDimmed) {
     opacity = 0.08;
     strokeWidth = 1.2;
     dashArray = undefined;
   }
 
-  const markerId = `arrow-${id}`;
-
-  // Cálculo de centro para etiqueta opcional cuando la conexión está activa
-  const [edgeCenterX, edgeCenterY] = getEdgeCenter({
-    sourceX,
-    sourceY,
-    targetX,
-    targetY,
-  });
+  // Solo calcular el centro si la arista está activa y tiene etiqueta
+  const labelPos =
+    isActive && data?.label
+      ? getEdgeCenter({ sourceX, sourceY, targetX, targetY })
+      : null;
 
   return (
     <>
-      {!isDimmed && shouldRenderMarker && (
-        <defs>
-          <marker
-            id={markerId}
-            viewBox="0 0 12 12"
-            refX="8"
-            refY="6"
-            markerWidth={isActive ? 8 : 6.5}
-            markerHeight={isActive ? 8 : 6.5}
-            orient="auto-start-reverse"
-          >
-            <path
-              d="M 2 2 L 10 6 L 2 10 L 4 6 Z"
-              fill={strokeColor}
-              fillOpacity={opacity}
-            />
-          </marker>
-        </defs>
-      )}
-
       {/* Punto de unión sutil en el riel colector donde convergen las flechas */}
       {isMergedTarget && isPrimaryIncoming && !isDimmed && (
         <g style={{ pointerEvents: 'none' }}>
@@ -257,17 +276,17 @@ export const RoadmapEdge = memo(({
           strokeWidth,
           strokeOpacity: opacity,
           strokeDasharray: dashArray,
-          transition: 'stroke 0.2s ease, stroke-opacity 0.2s ease, stroke-width 0.2s ease',
+          transition: 'stroke-opacity 0.2s ease',
         }}
       />
 
       {/* Etiqueta contextual en la arista cuando está activa y tiene descripción */}
-      {isActive && data?.label && (
+      {labelPos && data?.label && (
         <EdgeLabelRenderer>
           <div
             style={{
               position: 'absolute',
-              transform: `translate(-50%, -50%) translate(${edgeCenterX}px,${edgeCenterY}px)`,
+              transform: `translate(-50%, -50%) translate(${labelPos[0]}px,${labelPos[1]}px)`,
               pointerEvents: 'none',
             }}
             className="px-2.5 py-1 rounded-full text-[10px] font-semibold tracking-wide bg-[#0B0E1B]/95 text-white border border-white/20 shadow-[0_4px_16px_rgba(0,0,0,0.8)] z-40 whitespace-nowrap animate-fade-in"

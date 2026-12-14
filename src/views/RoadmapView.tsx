@@ -23,7 +23,7 @@ import {
 } from '../data/roadmapTreeData';
 import { RoadmapNode, RoadmapNodeType } from '../components/roadmap/RoadmapNode';
 import { UniverseContainerNode } from '../components/roadmap/UniverseContainerNode';
-import { RoadmapEdge, RoadmapEdgeType } from '../components/roadmap/RoadmapEdge';
+import { RoadmapEdge, RoadmapEdgeMarkers, RoadmapEdgeType } from '../components/roadmap/RoadmapEdge';
 import { LocateFixed } from 'lucide-react';
 import { SMOOTH_EASE, fadeDown } from '../utils/motion';
 
@@ -333,24 +333,26 @@ const RoadmapCanvasContent: React.FC<RoadmapViewProps> = () => {
       className="fixed inset-0 z-0 md:relative md:inset-auto md:z-auto w-full md:h-[calc(100vh-140px)] md:min-h-[620px] md:rounded-[28px] overflow-hidden md:border md:border-white/10 md:shadow-[0_24px_60px_rgba(0,0,0,0.85)] bg-[#040714] flex flex-col"
     >
       {/* Cabecera flotante: título glass + localizar, y chips de fase (Figma · "Mapa del UCM") */}
-      <div className="absolute top-0 inset-x-0 z-40 pointer-events-none px-4 md:px-5 pt-[max(16px,env(safe-area-inset-top))] md:pt-5 flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-6">
+      <div className="absolute top-0 inset-x-0 z-40 pointer-events-none px-4 md:px-5 pt-[max(16px,env(safe-area-inset-top))] md:pt-5 flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-5">
         <motion.div
           {...fadeDown(0.16, { y: -18, duration: 1.05 })}
-          className="pointer-events-auto glass-panel rounded-[26px] h-[60px] pl-5 pr-2 flex items-center justify-between gap-4 shadow-[0_12px_32px_rgba(0,0,0,0.5)] lg:w-[260px] shrink-0"
+          className="pointer-events-auto glass-panel rounded-[26px] h-[60px] pl-5 pr-2 flex items-center justify-between gap-4 shadow-[0_12px_32px_rgba(0,0,0,0.5)] lg:w-auto shrink-0"
         >
-          <h1 className="font-display font-bold text-[20px] text-white">Sagrada línea del tiempo</h1>
+          <h1 className="font-display font-bold text-[18px] sm:text-[20px] text-white whitespace-nowrap truncate">
+            Sagrada línea del tiempo
+          </h1>
           <button
             type="button"
             onClick={handleLocate}
             aria-label={nextId ? 'Ir a la siguiente producción' : 'Centrar el mapa'}
             title={nextId ? 'Ir a la siguiente producción' : 'Centrar el mapa'}
-            className="glass-btn w-11 h-11 rounded-full flex items-center justify-center text-white cursor-pointer active:scale-95 transition-transform"
+            className="glass-btn w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-white cursor-pointer active:scale-95 transition-transform"
           >
             <LocateFixed className="w-5 h-5" />
           </button>
         </motion.div>
 
-        <div className="pointer-events-auto flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 lg:flex-1 lg:justify-center xl:flex-none xl:absolute xl:left-1/2 xl:-translate-x-1/2 xl:top-5 xl:h-[60px] xl:items-center">
+        <div className="pointer-events-auto flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 lg:flex-1 lg:justify-center 2xl:flex-none 2xl:absolute 2xl:left-1/2 2xl:-translate-x-1/2 2xl:top-5 2xl:h-[60px] 2xl:items-center">
           {PHASE_FILTERS.map((phase, idx) => {
             const isActive = activePhase === phase.id;
             return (
@@ -398,6 +400,7 @@ const RoadmapCanvasContent: React.FC<RoadmapViewProps> = () => {
           proOptions={{ hideAttribution: true }}
           fitViewOptions={{ padding: 0.2 }}
         >
+          <RoadmapEdgeMarkers />
           <Background color="#1F2338" gap={44} size={1.6} variant={BackgroundVariant.Dots} className="opacity-70" />
         </ReactFlow>
       </div>
