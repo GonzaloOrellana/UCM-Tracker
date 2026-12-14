@@ -244,11 +244,14 @@ const TrackerMainApp: React.FC = () => {
 
       </div>
 
-      {/* Barra de navegación inferior (solo celular) */}
-      <MobileTabBar
-        currentView={currentView}
-        onSelectView={(view) => setCurrentView(view)}
-      />
+      {/* Barra de navegación inferior (solo celular). */}
+      {/* En Perfil no se muestra: se vuelve con la flecha */}
+      {currentView !== 'profile' && (
+        <MobileTabBar
+          currentView={currentView}
+          onSelectView={(view) => setCurrentView(view)}
+        />
+      )}
 
       {/* Floating Modals & Cookie Banner */}
       <DetailModal
