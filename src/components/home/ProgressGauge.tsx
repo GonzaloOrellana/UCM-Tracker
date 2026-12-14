@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { ArcReactorBack } from './ArcReactorFaces';
+import { ArcReactorRear } from './ArcReactorFaces';
 import { ArcReactorModel, DEPTH, SCENE } from './ArcReactorModel';
 
 interface ProgressGaugeProps {
@@ -238,28 +238,8 @@ export const ProgressGauge: React.FC<ProgressGaugeProps> = ({ watched, total, pe
             }}
           />
 
-          {/* Dorso */}
-          <div
-            className="absolute inset-0 rounded-full overflow-hidden"
-            style={{
-              transform: `rotateY(180deg) translateZ(${DEPTH / 2}px)`,
-              backfaceVisibility: 'hidden',
-              WebkitBackfaceVisibility: 'hidden',
-            }}
-          >
-            <ArcReactorBack uid={uid} />
-            <div
-              ref={backSheenRef}
-              aria-hidden="true"
-              className="absolute inset-0 rounded-full pointer-events-none"
-              style={{
-                background: 'linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.6) 48%, transparent 66%)',
-                backgroundSize: '250% 100%',
-                backgroundPosition: '50% 50%',
-                opacity: 0.12,
-              }}
-            />
-          </div>
+          {/* Dorso: carcasa escalonada con la tapa grabada */}
+          <ArcReactorRear uid={uid} sheenRef={backSheenRef} />
           </div>
         </div>
       </div>

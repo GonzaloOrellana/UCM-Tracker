@@ -54,11 +54,12 @@ const Svg: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 );
 
 /** Cara rectangular apoyada en el costado del cilindro, mirando hacia afuera. */
-const WallFacet: React.FC<{ deg: number; width: number; r: number; height: number; style: React.CSSProperties }> = ({
+export const WallFacet: React.FC<{ deg: number; width: number; r: number; height: number; z?: number; style: React.CSSProperties }> = ({
   deg,
   width,
   r,
   height,
+  z = 0,
   style,
 }) => (
   <div
@@ -69,7 +70,7 @@ const WallFacet: React.FC<{ deg: number; width: number; r: number; height: numbe
       top: C - height / 2,
       width,
       height,
-      transform: `rotateZ(${deg}deg) translateY(${-r}px) rotateX(90deg)`,
+      transform: `translateZ(${z}px) rotateZ(${deg}deg) translateY(${-r}px) rotateX(90deg)`,
       ...hidden,
       ...style,
     }}
