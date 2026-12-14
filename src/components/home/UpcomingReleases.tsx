@@ -1,10 +1,13 @@
 import React, { useRef } from 'react';
+import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { MCUItem } from '../../types/mcu';
+import { fadeUp } from '../../utils/motion';
 
 interface UpcomingReleasesProps {
   items: MCUItem[];
   onOpenDetail: (item: MCUItem) => void;
+  baseDelay?: number;
 }
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -20,7 +23,7 @@ export const formatReleaseChip = (item: MCUItem): string => {
 };
 
 /** Próximos estrenos: carrusel de pósters con la fecha en un chip glass. */
-export const UpcomingReleases: React.FC<UpcomingReleasesProps> = ({ items, onOpenDetail }) => {
+export const UpcomingReleases: React.FC<UpcomingReleasesProps> = ({ items, onOpenDetail, baseDelay = 0.78 }) => {
   const trackRef = useRef<HTMLDivElement>(null);
 
   const scroll = (dir: -1 | 1) => {
@@ -30,7 +33,10 @@ export const UpcomingReleases: React.FC<UpcomingReleasesProps> = ({ items, onOpe
 
   return (
     <section className="h-full flex flex-col min-w-0">
-      <div className="flex items-center justify-between mb-5 md:mb-6">
+      <motion.div
+        {...fadeUp(baseDelay, { y: 18, duration: 1.0 })}
+        className="flex items-center justify-between mb-5 md:mb-6"
+      >
         <h2 className="font-display font-bold text-[19px] md:text-[22px] text-white">Próximos estrenos</h2>
         {items.length > 3 && (
           <div className="hidden md:flex items-center gap-2">
@@ -52,15 +58,16 @@ export const UpcomingReleases: React.FC<UpcomingReleasesProps> = ({ items, onOpe
             </button>
           </div>
         )}
-      </div>
+      </motion.div>
 
       <div
         ref={trackRef}
         className="flex gap-3 md:gap-5 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory scroll-px-5 md:scroll-px-0 -mx-5 px-5 md:mx-0 md:px-0"
       >
-        {items.map((item) => (
-          <button
+        {items.map((item, idx) => (
+          <motion.button
             key={item.id}
+            {...fadeUp(baseDelay + 0.12 + Math.min(idx, 6) * 0.085, { y: 22, scale: 0.97, duration: 1.0 })}
             type="button"
             onClick={() => onOpenDetail(item)}
             className="w-28 md:w-[106px] lg:w-[152px] shrink-0 snap-start text-left cursor-pointer group/poster"
@@ -70,7 +77,7 @@ export const UpcomingReleases: React.FC<UpcomingReleasesProps> = ({ items, onOpe
                 src={item.urlPoster}
                 alt={item.titulo}
                 loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-500 group-hover/poster:scale-105"
+                className="w-full h-full object-cover"
               />
               <span className="absolute top-2 left-2 px-2 py-1 rounded-full bg-black/60 backdrop-blur-md font-sans font-bold text-[10px] text-white leading-none">
                 {formatReleaseChip(item)}
@@ -78,7 +85,7 @@ export const UpcomingReleases: React.FC<UpcomingReleasesProps> = ({ items, onOpe
             </div>
             <span className="block mt-1.5 font-sans font-bold text-[12px] text-white truncate">{item.titulo}</span>
             <span className="block mt-0.5 font-sans text-[11px] text-zinc-400">{TYPE_LABEL[item.tipo]}</span>
-          </button>
+          </motion.button>
         ))}
       </div>
     </section>

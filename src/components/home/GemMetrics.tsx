@@ -1,9 +1,12 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { NavView, ProgressStats } from '../../types/mcu';
+import { SMOOTH_EASE, fadeUp } from '../../utils/motion';
 
 interface GemMetricsProps {
   stats: ProgressStats;
   onNavigate: (view: NavView) => void;
+  baseDelay?: number;
 }
 
 const METRICS = [
@@ -13,12 +16,21 @@ const METRICS = [
 ] as const;
 
 /** Avance por tipo, cada uno con su gema del infinito. */
-export const GemMetrics: React.FC<GemMetricsProps> = ({ stats, onNavigate }) => (
+export const GemMetrics: React.FC<GemMetricsProps> = ({ stats, onNavigate, baseDelay = 0.4 }) => (
   <div className="flex items-center justify-between px-3.5 py-1 w-full max-w-[357px] mx-auto">
     {METRICS.map((m, i) => (
       <React.Fragment key={m.key}>
-        {i > 0 && <div className="w-px h-7 bg-white/10 shrink-0" aria-hidden="true" />}
-        <button
+        {i > 0 && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.9, delay: baseDelay + i * 0.1 - 0.04, ease: SMOOTH_EASE }}
+            className="w-px h-7 bg-white/10 shrink-0"
+            aria-hidden="true"
+          />
+        )}
+        <motion.button
+          {...fadeUp(baseDelay + i * 0.1, { y: 16, duration: 0.95 })}
           type="button"
           onClick={() => onNavigate(m.view)}
           title={`Ver ${m.label}`}
@@ -38,7 +50,7 @@ export const GemMetrics: React.FC<GemMetricsProps> = ({ stats, onNavigate }) => 
               {stats[m.key].watched}/{stats[m.key].total}
             </span>
           </span>
-        </button>
+        </motion.button>
       </React.Fragment>
     ))}
   </div>

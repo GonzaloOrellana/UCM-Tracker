@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
+import { SMOOTH_EASE } from '../../utils/motion';
 
 interface ProgressGaugeProps {
   watched: number;
@@ -32,6 +33,11 @@ const TICKS = Array.from({ length: 31 }, (_, i) => i * 6);
 /** Medidor semicircular de progreso total del UCM. */
 export const ProgressGauge: React.FC<ProgressGaugeProps> = ({ watched, total, percentage }) => {
   const pct = Math.max(0, Math.min(100, percentage));
+  const isInitialMount = useRef(true);
+
+  useEffect(() => {
+    isInitialMount.current = false;
+  }, []);
 
   return (
     <div className="relative w-full max-w-[353px] mx-auto select-none">
@@ -70,7 +76,11 @@ export const ProgressGauge: React.FC<ProgressGaugeProps> = ({ watched, total, pe
             pathLength={100}
             initial={{ strokeDasharray: '0 100' }}
             animate={{ strokeDasharray: `${pct} 100` }}
-            transition={{ duration: 1.2, ease: [0.25, 1, 0.4, 1] }}
+            transition={{
+              duration: isInitialMount.current ? 1.75 : 1.1,
+              delay: isInitialMount.current ? 0.52 : 0,
+              ease: SMOOTH_EASE,
+            }}
           />
         )}
 

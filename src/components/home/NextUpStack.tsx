@@ -4,6 +4,7 @@ import { Check, ChevronDown, ChevronUp, Play, Trophy } from 'lucide-react';
 import { MCUItem } from '../../types/mcu';
 import { HORIZONTAL_POSTERS } from '../../data/horizontalPosters';
 import { getPlatformInfo } from '../../utils/platformHelper';
+import { SMOOTH_EASE, fadeUp } from '../../utils/motion';
 
 interface NextUpStackProps {
   list: MCUItem[];
@@ -12,6 +13,7 @@ interface NextUpStackProps {
   onMarkWatched: (item: MCUItem) => void;
   onOpenDetail: (item: MCUItem) => void;
   onNavigateUpcoming: () => void;
+  baseDelay?: number;
 }
 
 const PRIORITY_LABEL: Record<string, string> = {
@@ -49,6 +51,7 @@ export const NextUpStack: React.FC<NextUpStackProps> = ({
   onMarkWatched,
   onOpenDetail,
   onNavigateUpcoming,
+  baseDelay = 0.3,
 }) => {
   const current = list[index];
 
@@ -73,7 +76,10 @@ export const NextUpStack: React.FC<NextUpStackProps> = ({
 
   if (!current) {
     return (
-      <div className="tactile-bento-card rounded-[26px] p-6 flex flex-col items-center justify-center text-center min-h-[268px] lg:h-full border-amber-500/40">
+      <motion.div
+        {...fadeUp(baseDelay, { y: 24, scale: 0.98, duration: 1.15 })}
+        className="tactile-bento-card rounded-[26px] p-6 flex flex-col items-center justify-center text-center min-h-[268px] lg:h-full border-amber-500/40"
+      >
         <Trophy className="w-9 h-9 text-amber-400 mb-2 drop-shadow-[0_0_10px_rgba(245,200,66,0.5)]" />
         <h3 className="font-display text-xl font-bold text-white">¡Multiverso al 100%!</h3>
         <p className="text-sm text-zinc-300 mt-1">Completaste todas las producciones disponibles.</p>
@@ -83,7 +89,7 @@ export const NextUpStack: React.FC<NextUpStackProps> = ({
         >
           Ver próximos estrenos
         </button>
-      </div>
+      </motion.div>
     );
   }
 
@@ -98,45 +104,54 @@ export const NextUpStack: React.FC<NextUpStackProps> = ({
     <div className="relative pt-[76px] lg:pt-20 h-full flex flex-col">
       {/* Tarjetas que asoman detrás */}
       {peeks.map(({ item, offset }) => (
-        <button
-          key={item.id}
-          type="button"
-          onClick={() => onChangeIndex(index + offset)}
-          title={`Ir a ${item.titulo}`}
-          className={`absolute h-[120px] rounded-3xl overflow-hidden border border-white/[0.14] text-left cursor-pointer transition-transform duration-300 hover:-translate-y-1 ${
+        <motion.div
+          key={`peek-slot-${offset}`}
+          {...fadeUp(baseDelay + (offset === 1 ? 0.18 : 0.3), { y: 20, duration: 1.0 })}
+          className={`absolute h-[120px] ${
             offset === 2
               ? 'top-0 inset-x-6 lg:left-14 lg:right-14'
               : 'top-[38px] lg:top-10 inset-x-3 lg:left-7 lg:right-7'
           }`}
         >
-          <img src={horizontalPoster(item)} alt="" className="absolute inset-0 w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0D0E17]/55 to-[#0D0E17]/90" />
-          <div
-            className="absolute inset-0"
-            style={{
-              background: `linear-gradient(90deg, ${priorityTheme(item).accent}8C 0%, ${priorityTheme(item).accent}1A 55%, transparent 100%)`,
-            }}
-          />
-          <span className="absolute top-[11px] inset-x-4 lg:inset-x-6 font-sans lg:font-display font-bold lg:font-semibold text-[13px] lg:text-[15px] text-white truncate">
-            {item.titulo}
-          </span>
-        </button>
+          <button
+            type="button"
+            onClick={() => onChangeIndex(index + offset)}
+            title={`Ir a ${item.titulo}`}
+            className="relative w-full h-full rounded-3xl overflow-hidden border border-white/[0.14] text-left cursor-pointer transition-transform duration-300 hover:-translate-y-1 block"
+          >
+            <img src={horizontalPoster(item)} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#0D0E17]/55 to-[#0D0E17]/90" />
+            <div
+              className="absolute inset-0"
+              style={{
+                background: `linear-gradient(90deg, ${priorityTheme(item).accent}8C 0%, ${priorityTheme(item).accent}1A 55%, transparent 100%)`,
+              }}
+            />
+            <span className="absolute top-[11px] inset-x-4 lg:inset-x-6 font-sans lg:font-display font-bold lg:font-semibold text-[13px] lg:text-[15px] text-white truncate">
+              {item.titulo}
+            </span>
+          </button>
+        </motion.div>
       ))}
 
       {/* Tarjeta principal */}
-      <AnimatePresence mode="popLayout" initial={false} custom={direction.current}>
-        <motion.div
-          key={current.id}
-          custom={direction.current}
-          variants={{
-            enter: (dir: number) => ({ opacity: 0, y: dir > 0 ? -24 : 30, scale: 0.97 }),
-            center: { opacity: 1, y: 0, x: 0, scale: 1 },
-            exit: (dir: number) => ({ opacity: 0, y: dir > 0 ? 30 : -24, scale: 0.97 }),
-          }}
-          initial="enter"
-          animate="center"
-          exit="exit"
-          transition={{ duration: 0.35, ease: [0.25, 1, 0.4, 1] }}
+      <motion.div
+        {...fadeUp(baseDelay, { y: 26, scale: 0.98, duration: 1.15 })}
+        className="relative z-10 flex-1 flex flex-col"
+      >
+        <AnimatePresence mode="popLayout" initial={false} custom={direction.current}>
+          <motion.div
+            key={current.id}
+            custom={direction.current}
+            variants={{
+              enter: (dir: number) => ({ opacity: 0, y: dir > 0 ? -24 : 30, scale: 0.97 }),
+              center: { opacity: 1, y: 0, x: 0, scale: 1 },
+              exit: (dir: number) => ({ opacity: 0, y: dir > 0 ? 30 : -24, scale: 0.97 }),
+            }}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ duration: 0.52, ease: SMOOTH_EASE }}
           drag={list.length > 1 ? 'x' : false}
           dragConstraints={{ left: 0, right: 0 }}
           dragElastic={0.35}
@@ -286,8 +301,9 @@ export const NextUpStack: React.FC<NextUpStackProps> = ({
               )}
             </div>
           </div>
-        </motion.div>
-      </AnimatePresence>
+          </motion.div>
+        </AnimatePresence>
+      </motion.div>
     </div>
   );
 };
