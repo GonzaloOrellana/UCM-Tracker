@@ -8,14 +8,12 @@ import { NextUpStack } from '../components/home/NextUpStack';
 import { DoomsdayPortalCard, MapPortalCard } from '../components/home/PortalCards';
 import { UpcomingReleases } from '../components/home/UpcomingReleases';
 import { PREP_MILESTONES } from '../data/doomsdayData';
+import { countsForProgress } from '../data/productions';
 import { fadeUp } from '../utils/motion';
 
 interface DashboardViewProps {
   onNavigate: (view: NavView) => void;
 }
-
-// Especiales que sí entran en "Siguiente en tu lista"
-const ALLOWED_SPOTLIGHT_SPECIAL_IDS = new Set(['guardians-galaxy-holiday-special', 'punisher-one-last-kill']);
 
 /** Nombre corto de una saga sin fase numerada, para el portal del mapa y el saludo. */
 const shortGroupName = (group?: string): string => {
@@ -40,11 +38,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
   const nextUpList = useMemo<MCUItem[]>(
     () =>
       availableItems
-        .filter((item) => {
-          if (watchedIds.has(item.id)) return false;
-          if (item.tipo === 'special' && !ALLOWED_SPOTLIGHT_SPECIAL_IDS.has(item.id)) return false;
-          return true;
-        })
+        .filter((item) => !watchedIds.has(item.id) && countsForProgress(item))
         .sort(
           (a, b) => (a.ordenRecomendado ?? a.ordenCronologico) - (b.ordenRecomendado ?? b.ordenCronologico)
         ),

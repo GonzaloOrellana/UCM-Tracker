@@ -4,6 +4,7 @@ import { MCUGrid } from '../components/MCUGrid';
 import { FilterBar } from '../components/FilterBar';
 import { ScrollToTopButton } from '../components/ScrollToTopButton';
 import { MCUItem, NavView } from '../types/mcu';
+import { countsForProgress } from '../data/productions';
 
 interface LibraryViewProps {
   view: NavView;
@@ -24,7 +25,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ view, onSelectView }) 
   const nextId = React.useMemo(
     () =>
       availableItems
-        .filter((i) => (!targetType || i.tipo === targetType) && !watchedIds.has(i.id))
+        .filter((i) => (!targetType || i.tipo === targetType) && countsForProgress(i) && !watchedIds.has(i.id))
         .sort(
           (a, b) => (a.ordenRecomendado ?? a.ordenCronologico) - (b.ordenRecomendado ?? b.ordenCronologico)
         )[0]?.id,

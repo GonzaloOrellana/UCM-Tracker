@@ -11,6 +11,7 @@ import {
 import '@xyflow/react/dist/style.css';
 
 import { useMCU } from '../context/MCUContext';
+import { countsForProgress } from '../data/productions';
 import { NavView, MCUItem } from '../types/mcu';
 import {
   ROADMAP_NODE_LAYOUTS,
@@ -87,7 +88,7 @@ const RoadmapCanvasContent: React.FC<RoadmapViewProps> = () => {
   const nextId = useMemo(() => {
     const inMap = new Set(ROADMAP_NODE_LAYOUTS.map((l) => l.id));
     return availableItems
-      .filter((i) => inMap.has(i.id) && !watchedIds.has(i.id))
+      .filter((i) => inMap.has(i.id) && countsForProgress(i) && !watchedIds.has(i.id))
       .sort((a, b) => (a.ordenRecomendado ?? a.ordenCronologico) - (b.ordenRecomendado ?? b.ordenCronologico))[0]?.id;
   }, [availableItems, watchedIds]);
 

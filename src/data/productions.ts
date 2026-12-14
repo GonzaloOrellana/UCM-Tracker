@@ -2116,3 +2116,12 @@ export const PRODUCTIONS: MCUItem[] = RAW_PRODUCTIONS.map((item) => ({
   urlPosterHorizontal: HORIZONTAL_POSTERS[item.id] || item.urlPosterHorizontal,
 }));
 
+/** Únicos especiales que cuentan para el progreso y recomendaciones (el resto son relleno). */
+export const TRACKED_SPECIAL_IDS = new Set([
+  'guardians-galaxy-holiday-special',
+  'punisher-one-last-kill',
+]);
+
+export const countsForProgress = (item: MCUItem): boolean =>
+  item.tipo !== 'special' || TRACKED_SPECIAL_IDS.has(item.id);
+

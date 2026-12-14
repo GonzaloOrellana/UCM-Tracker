@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import { MCUItem, FilterState, UserSettings, NavView, ProgressStats } from '../types/mcu';
-import { PRODUCTIONS } from '../data/productions';
+import { PRODUCTIONS, countsForProgress } from '../data/productions';
 import { storageService, DEFAULT_AVATAR } from '../services/storageService';
 import { mcuService } from '../services/mcuService';
 import { User } from '@supabase/supabase-js';
@@ -316,26 +316,27 @@ export const MCUProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     loadData();
   }, []);
 
-  // Compute Statistics based on released/available productions
+  // Compute Statistics based on released/available productions that count for progress
   const stats: ProgressStats = useMemo(() => {
-    const total = availableItems.length;
-    const watched = availableItems.filter((i) => watchedIds.has(i.id)).length;
+    const trackedItems = availableItems.filter(countsForProgress);
+    const total = trackedItems.length;
+    const watched = trackedItems.filter((i) => watchedIds.has(i.id)).length;
     const percentage = total > 0 ? Math.round((watched / total) * 100) : 0;
 
-    const movies = availableItems.filter((i) => i.tipo === 'movie');
+    const movies = trackedItems.filter((i) => i.tipo === 'movie');
     const movieWatched = movies.filter((i) => watchedIds.has(i.id)).length;
 
-    const series = availableItems.filter((i) => i.tipo === 'series');
+    const series = trackedItems.filter((i) => i.tipo === 'series');
     const seriesWatched = series.filter((i) => watchedIds.has(i.id)).length;
 
-    const specials = availableItems.filter((i) => i.tipo === 'special');
+    const specials = trackedItems.filter((i) => i.tipo === 'special');
     const specialWatched = specials.filter((i) => watchedIds.has(i.id)).length;
 
     const phaseList = ['Fase 1', 'Fase 2', 'Fase 3', 'Fase 4', 'Fase 5', 'Fase 6'];
     const phases: Record<string, { total: number; watched: number; percentage: number }> = {};
 
     phaseList.forEach((phaseName) => {
-      const phaseItems = availableItems.filter((i) => i.fase === phaseName);
+      const phaseItems = trackedItems.filter((i) => i.fase === phaseName);
       const phaseWatched = phaseItems.filter((i) => watchedIds.has(i.id)).length;
       const pct = phaseItems.length > 0 ? Math.round((phaseWatched / phaseItems.length) * 100) : 0;
       phases[phaseName] = { total: phaseItems.length, watched: phaseWatched, percentage: pct };
