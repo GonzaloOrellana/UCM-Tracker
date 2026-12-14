@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { ARC_LAYERS, ArcReactorBack, ArcReactorLayer } from './ArcReactorFaces';
+import { ArcReactorBack } from './ArcReactorFaces';
+import { ArcReactorModel, DEPTH, SCENE } from './ArcReactorModel';
 
 interface ProgressGaugeProps {
   watched: number;
@@ -7,8 +8,6 @@ interface ProgressGaugeProps {
   percentage: number;
 }
 
-const THICKNESS = 16; // grosor del canto de la medalla (px)
-const EDGE_LAYERS = 16;
 const FRICTION = 0.955;
 const DRAG_FACTOR = 0.55; // grados por píxel arrastrado
 
@@ -27,6 +26,18 @@ export const ProgressGauge: React.FC<ProgressGaugeProps> = ({ watched, total, pe
   const sheenRef = useRef<HTMLDivElement>(null);
   const backSheenRef = useRef<HTMLDivElement>(null);
   const [lit, setLit] = useState(false);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(220 / 240);
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const update = () => setScale(el.offsetWidth / SCENE);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   // Estado físico fuera de React para animar a 60 fps sin re-render
   const phys = useRef({ angle: 0, velocity: 0, dragging: false, startX: 0, startY: 0, startAngle: 0, lastX: 0, lastT: 0, moved: false, decided: false, raf: 0 });
@@ -140,7 +151,7 @@ export const ProgressGauge: React.FC<ProgressGaugeProps> = ({ watched, total, pe
     const now = performance.now();
     const dt = Math.max(1, now - p.lastT);
     // velocidad en grados por cuadro (~16 ms)
-    p.velocity = ((e.clientX - p.lastX) * DRAG_FACTOR * 16) / dt;
+    p.velocity = Math.max(-45, Math.min(45, ((e.clientX - p.lastX) * DRAG_FACTOR * 16) / Math.max(8, dt)));
     p.lastX = e.clientX;
     p.lastT = now;
     p.angle = p.startAngle + dx * DRAG_FACTOR;
@@ -177,6 +188,7 @@ export const ProgressGauge: React.FC<ProgressGaugeProps> = ({ watched, total, pe
       />
 
       <div
+        ref={stageRef}
         role="button"
         tabIndex={0}
         aria-label={`Reactor Arc: ${pct}% del UCM visto, ${watched} de ${total}. Arrastrá o tocá para girarlo.`}
@@ -198,58 +210,25 @@ export const ProgressGauge: React.FC<ProgressGaugeProps> = ({ watched, total, pe
           className="relative w-full h-full will-change-transform"
           style={{ transformStyle: 'preserve-3d' }}
         >
-          {/* Canto: discos apilados que dan grosor al girar */}
-          {Array.from({ length: EDGE_LAYERS }, (_, i) => {
-            const z = -THICKNESS / 2 + (THICKNESS * (i + 0.5)) / EDGE_LAYERS;
-            const shade = 0.55 + 0.3 * Math.sin((i / EDGE_LAYERS) * Math.PI);
-            return (
-              <div
-                key={i}
-                aria-hidden="true"
-                className="absolute inset-0 rounded-full"
-                style={{
-                  transform: `translateZ(${z}px)`,
-                  background: `linear-gradient(90deg, rgba(40,48,56,1), rgba(${Math.round(160 * shade)},${Math.round(172 * shade)},${Math.round(184 * shade)},1) 50%, rgba(40,48,56,1))`,
-                }}
-              />
-            );
-          })}
-
-          {/* Frente en capas: cada pieza a su altura, así al girar se ve el relieve */}
-          {ARC_LAYERS.map(({ layer, z }) => (
-            <div
-              key={layer}
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                transform: `translateZ(${THICKNESS / 2 + z}px)`,
-                backfaceVisibility: 'hidden',
-                WebkitBackfaceVisibility: 'hidden',
-              }}
-            >
-              <ArcReactorLayer uid={uid} layer={layer} percentage={pct} lit={lit} />
-            </div>
-          ))}
-          {/* Pared del bisel: une la placa de fondo con el aro exterior elevado */}
-          {[1.5, 3, 4.5].map((z) => (
-            <div
-              key={`rim-${z}`}
-              aria-hidden="true"
-              className="absolute inset-0 rounded-full pointer-events-none"
-              style={{
-                transform: `translateZ(${THICKNESS / 2 + z}px)`,
-                border: '6px solid #4B5662',
-                backfaceVisibility: 'hidden',
-                WebkitBackfaceVisibility: 'hidden',
-              }}
-            />
-          ))}
+          <div
+            className="absolute left-1/2 top-1/2"
+            style={{
+              width: SCENE,
+              height: SCENE,
+              marginLeft: -SCENE / 2,
+              marginTop: -SCENE / 2,
+              transformStyle: 'preserve-3d',
+              transform: `scale3d(${scale}, ${scale}, ${scale})`,
+            }}
+          >
+            <ArcReactorModel uid={uid} percentage={pct} lit={lit} />
           {/* Reflejo que recorre la cara según el ángulo */}
           <div
             ref={sheenRef}
             aria-hidden="true"
             className="absolute inset-0 rounded-full pointer-events-none"
             style={{
-              transform: `translateZ(${THICKNESS / 2 + 12}px)`,
+              transform: `translateZ(${DEPTH / 2 + 1}px)`,
               backfaceVisibility: 'hidden',
               WebkitBackfaceVisibility: 'hidden',
               background: 'linear-gradient(115deg, transparent 32%, rgba(255,255,255,0.4) 48%, transparent 64%)',
@@ -263,7 +242,7 @@ export const ProgressGauge: React.FC<ProgressGaugeProps> = ({ watched, total, pe
           <div
             className="absolute inset-0 rounded-full overflow-hidden"
             style={{
-              transform: `rotateY(180deg) translateZ(${THICKNESS / 2}px)`,
+              transform: `rotateY(180deg) translateZ(${DEPTH / 2}px)`,
               backfaceVisibility: 'hidden',
               WebkitBackfaceVisibility: 'hidden',
             }}
@@ -280,6 +259,7 @@ export const ProgressGauge: React.FC<ProgressGaugeProps> = ({ watched, total, pe
                 opacity: 0.12,
               }}
             />
+          </div>
           </div>
         </div>
       </div>
