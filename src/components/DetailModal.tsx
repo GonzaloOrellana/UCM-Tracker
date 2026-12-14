@@ -183,16 +183,21 @@ export const DetailModal: React.FC<DetailModalProps> = ({ item, onClose }) => {
                         </button>
                       )}
                     </div>
-                    <div className="glass-card rounded-full p-1 grid grid-cols-10 gap-0.5">
+                    <div className="grid grid-cols-10 gap-1 justify-items-center">
                       {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => {
                         const isSelected = currentRating === num;
+                        const isBelow = currentRating != null && num < currentRating;
                         return (
                           <button
                             key={num}
                             type="button"
                             onClick={() => setRating(item.id, isSelected ? null : num)}
-                            className={`relative h-8 rounded-full font-sans text-xs cursor-pointer flex items-center justify-center transition-colors ${
-                              isSelected ? 'text-[#12131A] font-bold' : 'text-white/60 hover:text-white hover:bg-white/[0.08] font-medium'
+                            className={`relative w-8 h-8 rounded-full font-sans text-[13px] cursor-pointer flex items-center justify-center transition-colors ${
+                              isSelected
+                                ? 'text-[#12131A] font-bold'
+                                : isBelow
+                                  ? 'text-white bg-white/[0.12] font-semibold'
+                                  : 'text-white/55 hover:text-white hover:bg-white/[0.08] font-medium'
                             }`}
                             title={`Puntuar con ${num}`}
                             aria-pressed={isSelected}
