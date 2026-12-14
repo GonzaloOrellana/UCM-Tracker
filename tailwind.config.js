@@ -6,6 +6,8 @@ export default {
   ],
   theme: {
     extend: {
+      // Monitores Full HD modernos (1920 px)
+      screens: { '3xl': '1800px' },
       colors: {
         // ──────────────────────────────────────────────
         // MARVEL DESIGN SYSTEM TOKENS
@@ -113,7 +115,7 @@ export default {
       },
       animation: {
         'bounce-check': 'bounceCheck 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
-        'fade-in': 'fadeIn 0.85s ease-out forwards',
+        'fade-in': 'fadeIn 1.1s cubic-bezier(0.22, 0.8, 0.36, 1) forwards',
       }
     },
   },

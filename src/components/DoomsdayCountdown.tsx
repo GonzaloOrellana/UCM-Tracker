@@ -127,9 +127,6 @@ export const DoomsdayCountdown: React.FC<DoomsdayCountdownProps> = ({ compact = 
 
   return (
     <div className="relative w-full flex flex-col items-center justify-center pt-1 pb-3 sm:pb-4 select-none">
-      {/* Subtle Emerald Ambient Glow behind the countdown */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] sm:w-[480px] md:w-[620px] h-[90px] sm:h-[120px] bg-emerald-500/[0.025] rounded-full blur-[60px] sm:blur-[80px] pointer-events-none -z-10" />
-
       {/* Main Countdown Row with Numbers & Colons */}
       <div className="flex items-start justify-center gap-1.5 sm:gap-3 md:gap-4 lg:gap-6">
         {UNITS.map((u, i) => (

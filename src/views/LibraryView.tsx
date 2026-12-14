@@ -34,7 +34,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ view, onSelectView }) 
   const handleOpenDetail = React.useCallback((item: MCUItem) => openDetailModal(item), [openDetailModal]);
 
   return (
-    <div key={view} className="w-full max-w-[1376px] mx-auto">
+    <div className="w-full max-w-[1376px] 3xl:max-w-[1720px] mx-auto">
       <FilterBar view={view} onSelectView={onSelectView} />
 
       <MCUGrid items={sectionItems} nextId={nextId} onOpenDetail={handleOpenDetail} />

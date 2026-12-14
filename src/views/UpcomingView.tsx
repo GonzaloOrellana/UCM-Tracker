@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { useMCU } from '../context/MCUContext';
 import { formatDateDisplay } from '../utils/dateUtils';
 import { DoomsdayCountdown } from '../components/DoomsdayCountdown';
+import { fadeUp, fadeUpInView } from '../utils/motion';
 
 export const UpcomingView: React.FC = () => {
   const { upcomingItems } = useMCU();
@@ -11,16 +12,17 @@ export const UpcomingView: React.FC = () => {
     <div className="space-y-6">
       
       {/* 6-Column Responsive Grid matching production cards */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1.4, ease: 'easeOut' }}
-        className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5"
-      >
-        {upcomingItems.map((item) => {
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 3xl:grid-cols-7 gap-4 sm:gap-5">
+        {upcomingItems.map((item, idx) => {
+          const motionProps =
+            idx < 12
+              ? fadeUp(0.08 + idx * 0.09, { y: 24, scale: 0.97, duration: 1.05 })
+              : fadeUpInView((idx % 6) * 0.08, { y: 24, scale: 0.97, duration: 1.05, amount: 0.05 });
+
           return (
-            <div
+            <motion.div
               key={item.id}
+              {...motionProps}
               title={`Aún no estrenada • Disponible ${item.fechaEsExacta === false ? 'en' : 'el'} ${formatDateDisplay(item.fechaLanzamiento, item.fechaEsExacta)}`}
               className="flex flex-col select-none cursor-default"
             >
@@ -60,10 +62,10 @@ export const UpcomingView: React.FC = () => {
                   )}
                 </div>
               </div>
-            </div>
+            </motion.div>
           );
         })}
-      </motion.div>
+      </div>
 
     </div>
   );

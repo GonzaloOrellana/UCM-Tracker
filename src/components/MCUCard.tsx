@@ -64,15 +64,6 @@ export const MCUCard = React.memo<MCUCardProps>(({ item, isWatched, isNext = fal
           style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 25%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.55) 100%)' }}
         />
 
-        {priority && (
-          <span
-            title={priority.label}
-            aria-label={`Prioridad: ${priority.label}`}
-            className="absolute top-3 left-3 w-2.5 h-2.5 rounded-full border-2 border-black/40"
-            style={{ backgroundColor: priority.color, boxShadow: `0 0 6px ${priority.color}CC` }}
-          />
-        )}
-
         {isNext && (
           <span className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-[#E62429] font-display font-bold text-[10px] tracking-[0.04em] text-white leading-none">
             SIGUIENTE
@@ -113,6 +104,14 @@ export const MCUCard = React.memo<MCUCardProps>(({ item, isWatched, isNext = fal
           {' · '}
           {item.anioLanzamiento}
           {item.fechaEsExacta === false && ' (estimada)'}
+          {priority && (
+            <>
+              {' · '}
+              <span className="font-semibold" style={{ color: priority.color }}>
+                {priority.label}
+              </span>
+            </>
+          )}
         </p>
       </div>
     </div>
