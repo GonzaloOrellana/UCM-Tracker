@@ -80,7 +80,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({ item, onClose }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4, ease: SMOOTH_EASE }}
-            className="fixed inset-0 bg-[#05060A]/75 backdrop-blur-md cursor-pointer"
+            className="fixed inset-0 bg-[#05060A]/80 md:bg-[#05060A]/75 backdrop-blur-sm md:backdrop-blur-md cursor-pointer"
             onClick={onClose}
           />
 
@@ -93,7 +93,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({ item, onClose }) => {
             exit={{ opacity: 0, scale: 0.97, y: 12 }}
             transition={{ duration: 0.5, ease: SMOOTH_EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[460px] md:max-w-[760px] xl:max-w-[860px] max-h-[92vh] flex flex-col rounded-[28px] overflow-hidden glass-panel bg-[#0D0E17]/90 shadow-[0_30px_80px_-16px_rgba(0,0,0,0.9)] text-white"
+            className="relative w-full max-w-[460px] md:max-w-[760px] xl:max-w-[860px] max-h-[92vh] flex flex-col rounded-[28px] overflow-hidden border border-white/[0.12] bg-[#0D0E17]/95 shadow-[0_30px_80px_-16px_rgba(0,0,0,0.9)] text-white"
           >
             <div className="overflow-y-auto custom-scrollbar">
               {/* Cabecera cinematográfica */}
@@ -101,6 +101,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({ item, onClose }) => {
                 <img
                   src={heroImage}
                   alt=""
+                  decoding="async"
                   className="absolute inset-0 w-full h-full object-cover object-[70%_center]"
                   onError={(e) => {
                     if (e.currentTarget.src !== item.urlPoster) e.currentTarget.src = item.urlPoster;

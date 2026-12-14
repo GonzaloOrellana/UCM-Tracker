@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -668,10 +666,10 @@
 
 /* Panel glass oscuro (barra de navegación, buscador, selectores) */
 .glass-panel {
-  background-color: rgba(22, 24, 38, 0.75);
+  background-color: rgba(22, 24, 38, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 /* Tarjeta glass (contenedores de contenido) */
@@ -684,11 +682,23 @@
 .glass-btn {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%);
   border: 1px solid rgba(255, 255, 255, 0.25);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 .glass-btn:hover {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%);
+}
+
+@media (min-width: 768px) {
+  .glass-panel {
+    background-color: rgba(22, 24, 38, 0.75);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+  }
+  .glass-btn {
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
 }
 
 /* Estado activo glass (pestaña seleccionada) */
@@ -699,10 +709,10 @@
 
 /* Botón flotante de la barra inferior (celular) */
 .glass-dock-btn {
-  background-color: rgba(22, 24, 38, 0.7);
+  background-color: rgba(22, 24, 38, 0.76);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   box-shadow:
     0 10px 24px -4px rgba(0, 0, 0, 0.45),
     inset 0 1px 1px rgba(255, 255, 255, 0.25);
@@ -710,11 +720,17 @@
 .glass-dock-btn-active {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.12) 100%);
   border: 1px solid rgba(255, 255, 255, 0.45);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   box-shadow:
     0 10px 24px -4px rgba(0, 0, 0, 0.45),
     inset 0 1px 1px rgba(255, 255, 255, 0.25);
+}
+
+/* Omite layout y pintura de tarjetas fuera del viewport en grillas largas */
+.catalog-card-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 295px;
 }
 
 /* Chips de filtro */

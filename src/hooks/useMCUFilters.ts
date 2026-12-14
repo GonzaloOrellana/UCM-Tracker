@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useDeferredValue } from 'react';
 import { FilterState, MCUItem } from '../types/mcu';
 
 export const defaultFilters: FilterState = {
@@ -12,15 +12,17 @@ export const defaultFilters: FilterState = {
 
 export function useMCUFilters(items: MCUItem[], watchedIds: Set<string>) {
   const [filters, setFiltersState] = useState<FilterState>(defaultFilters);
+  const deferredSearch = useDeferredValue(filters.search);
 
   const filteredItems = useMemo(() => {
+    const trimmedSearch = deferredSearch.trim().toLowerCase();
+
     return items
       .filter((item) => {
-        // Search Query
-        if (filters.search.trim()) {
-          const q = filters.search.toLowerCase();
-          const matchTitle = item.titulo.toLowerCase().includes(q);
-          const matchOriginal = item.tituloOriginal?.toLowerCase().includes(q);
+        // Search Query (diferido para que el teclado móvil responda a 60 fps)
+        if (trimmedSearch) {
+          const matchTitle = item.titulo.toLowerCase().includes(trimmedSearch);
+          const matchOriginal = item.tituloOriginal?.toLowerCase().includes(trimmedSearch);
           if (!matchTitle && !matchOriginal) {
             return false;
           }
@@ -60,7 +62,7 @@ export function useMCUFilters(items: MCUItem[], watchedIds: Set<string>) {
         }
         return a.ordenEstreno - b.ordenEstreno;
       });
-  }, [items, filters, watchedIds]);
+  }, [items, deferredSearch, filters.phase, filters.type, filters.priority, filters.status, filters.order, watchedIds]);
 
   const setFilters = React.useCallback((newFilters: Partial<FilterState>) => {
     setFiltersState((prev) => ({ ...prev, ...newFilters }));

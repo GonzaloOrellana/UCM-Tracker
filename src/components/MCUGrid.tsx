@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { MCUItem } from '../types/mcu';
 import { MCUCard } from './MCUCard';
 import { SearchX } from 'lucide-react';
@@ -27,9 +27,21 @@ export const MCUGrid: React.FC<MCUGridProps> = ({ items, nextId, onOpenDetail })
   const { resetFilters, watchedIds, toggleWatched } = useMCU();
   const initialCount = useMemo(() => getInitialBatchCount(), []);
   const isInitialMountRef = useRef(true);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
 
   useEffect(() => {
     isInitialMountRef.current = false;
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const onChange = () => setIsMobile(mq.matches);
+    onChange();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
   }, []);
 
   const handleToggleWatched = React.useCallback(
@@ -72,59 +84,63 @@ export const MCUGrid: React.FC<MCUGridProps> = ({ items, nextId, onOpenDetail })
   }
 
   const isInitial = isInitialMountRef.current;
+  // Evita mediciones FLIP masivas sobre ~100 tarjetas en celular; en escritorio compacto mantiene layout suave
+  const enableLayout = !isMobile && items.length <= 24;
 
   return (
-    <LayoutGroup id="catalog-grid">
-      <div className="relative -mx-4 px-4 -my-3 py-3 overflow-hidden">
-        <div className="relative grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 3xl:grid-cols-7 gap-x-[13px] gap-y-[18px] md:gap-x-4 md:gap-y-7 lg:gap-x-6 lg:gap-y-8">
-          <AnimatePresence mode="popLayout">
-            {items.map((item, idx) => {
-              const enterDelay = isInitial
-                ? idx < initialCount
-                  ? 0.42 + idx * 0.06
-                  : 0
-                : idx < initialCount
-                  ? Math.min(idx, 12) * 0.04
-                  : 0;
-              const enterDuration = isInitial ? (idx < initialCount ? 1.0 : 0.65) : 0.7;
+    <div className="relative -mx-4 px-4 -my-3 py-3 overflow-hidden">
+      <div className="relative grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 3xl:grid-cols-7 gap-x-[13px] gap-y-[18px] md:gap-x-4 md:gap-y-7 lg:gap-x-6 lg:gap-y-8">
+        {items.map((item, idx) => {
+          const isWatched = watchedIds.has(item.id);
+          const isNext = item.id === nextId;
 
-              return (
-                <motion.div
-                  key={item.id}
-                  layout="position"
-                  initial={{
-                    opacity: 0,
-                    y: isInitial ? 24 : 16,
-                    scale: isInitial ? 0.97 : 0.93,
-                  }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{
-                    opacity: 0,
-                    scale: 0.9,
-                    pointerEvents: 'none',
-                    transition: { duration: 0.35, ease: SMOOTH_EASE },
-                  }}
-                  transition={{
-                    opacity: { duration: enterDuration, delay: enterDelay, ease: SMOOTH_EASE },
-                    y: { duration: enterDuration, delay: enterDelay, ease: SMOOTH_EASE },
-                    scale: { duration: enterDuration, delay: enterDelay, ease: SMOOTH_EASE },
-                    layout: { duration: 0.72, ease: SMOOTH_EASE },
-                  }}
-                  className="min-w-0"
-                >
-                  <MCUCard
-                    item={item}
-                    isWatched={watchedIds.has(item.id)}
-                    isNext={item.id === nextId}
-                    onOpenDetail={onOpenDetail}
-                    onToggleWatched={handleToggleWatched}
-                  />
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
-        </div>
+          // Solo el primer lote visible anima con Framer Motion; el resto usa content-visibility: auto
+          if (idx >= initialCount) {
+            return (
+              <div key={item.id} className="min-w-0 catalog-card-item">
+                <MCUCard
+                  item={item}
+                  isWatched={isWatched}
+                  isNext={isNext}
+                  onOpenDetail={onOpenDetail}
+                  onToggleWatched={handleToggleWatched}
+                />
+              </div>
+            );
+          }
+
+          const enterDelay = isInitial ? 0.42 + idx * 0.06 : Math.min(idx, 8) * 0.03;
+          const enterDuration = isInitial ? 1.0 : 0.45;
+
+          return (
+            <motion.div
+              key={item.id}
+              layout={enableLayout ? 'position' : false}
+              initial={{
+                opacity: 0,
+                y: isInitial ? 24 : 14,
+                scale: isInitial ? 0.97 : 0.96,
+              }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{
+                opacity: { duration: enterDuration, delay: enterDelay, ease: SMOOTH_EASE },
+                y: { duration: enterDuration, delay: enterDelay, ease: SMOOTH_EASE },
+                scale: { duration: enterDuration, delay: enterDelay, ease: SMOOTH_EASE },
+                layout: { duration: 0.55, ease: SMOOTH_EASE },
+              }}
+              className="min-w-0"
+            >
+              <MCUCard
+                item={item}
+                isWatched={isWatched}
+                isNext={isNext}
+                onOpenDetail={onOpenDetail}
+                onToggleWatched={handleToggleWatched}
+              />
+            </motion.div>
+          );
+        })}
       </div>
-    </LayoutGroup>
+    </div>
   );
 };

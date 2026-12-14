@@ -47,7 +47,7 @@ export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({
         >
           {/* Fondo oscurecido */}
           <div
-            className="absolute inset-0 bg-[#05060A]/75 backdrop-blur-md cursor-pointer"
+            className="absolute inset-0 bg-[#05060A]/80 md:bg-[#05060A]/75 backdrop-blur-sm md:backdrop-blur-md cursor-pointer"
             onClick={onClose}
             aria-hidden="true"
           />
@@ -60,7 +60,7 @@ export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 30 }}
             transition={{ duration: 0.45, ease: SMOOTH_EASE }}
-            className="relative w-full md:max-w-[760px] max-h-[88vh] md:max-h-[min(85vh,720px)] flex flex-col glass-panel bg-[#0D0E17]/95 rounded-t-[28px] md:rounded-[28px] shadow-[0_30px_80px_-16px_rgba(0,0,0,0.9)] text-white overflow-hidden"
+            className="relative w-full md:max-w-[760px] max-h-[88vh] md:max-h-[min(85vh,720px)] flex flex-col border border-white/[0.12] bg-[#0D0E17]/[0.97] rounded-t-[28px] md:rounded-[28px] shadow-[0_30px_80px_-16px_rgba(0,0,0,0.9)] text-white overflow-hidden"
           >
             {/* Agarre (celular) */}
             <span aria-hidden="true" className="md:hidden mx-auto mt-3 w-10 h-[5px] rounded-full bg-white/25 shrink-0" />
@@ -117,6 +117,7 @@ export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({
                               src={avatar.url}
                               alt=""
                               loading="lazy"
+                              decoding="async"
                               className="block w-full h-full rounded-full object-cover bg-[#141625]"
                             />
                             {isSelected && (

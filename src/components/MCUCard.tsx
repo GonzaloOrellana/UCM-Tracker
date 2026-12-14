@@ -47,7 +47,8 @@ export const MCUCard = React.memo<MCUCardProps>(({ item, isWatched, isNext = fal
             alt={item.titulo}
             onError={() => setImageError(true)}
             loading="lazy"
-            className={`w-full h-full object-cover transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 ${
+            decoding="async"
+            className={`w-full h-full object-cover transition-[transform,filter] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 ${
               isWatched ? 'poster-watched' : ''
             }`}
           />
@@ -82,7 +83,7 @@ export const MCUCard = React.memo<MCUCardProps>(({ item, isWatched, isNext = fal
           className={`absolute bottom-2.5 right-2.5 w-[38px] h-[38px] rounded-full flex items-center justify-center cursor-pointer transition-transform active:scale-90 ${
             isWatched
               ? 'bg-gradient-to-b from-[#E62429] to-[#A8151C] border border-white/35 shadow-[0_0_12px_rgba(230,36,41,0.6)] text-white'
-              : 'bg-black/45 border border-white/30 backdrop-blur-md text-white/70 hover:text-white'
+              : 'bg-[#0B0D18]/75 md:bg-black/45 border border-white/30 md:backdrop-blur-md text-white/75 hover:text-white'
           }`}
         >
           <Check className="w-[17px] h-[17px]" strokeWidth={3} />
