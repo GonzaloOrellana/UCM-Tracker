@@ -17,11 +17,12 @@ const TYPE_TABS = [
 ] as const;
 
 const PRIORITY_FILTERS: {
-  value: Exclude<MCUPriority, 'complementaria'>;
+  value: MCUPriority;
   label: string;
 }[] = [
   { value: 'esencial', label: 'Esencial' },
   { value: 'recomendada', label: 'Recomendada' },
+  { value: 'complementaria', label: 'Complementaria' },
   { value: 'opcional', label: 'Opcional' },
 ];
 
