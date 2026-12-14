@@ -1,66 +1,60 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect } from 'react';
 import { MCUItem } from '../types/mcu';
 import { useMCU } from '../context/MCUContext';
-import { X, Clock, Film, Tv, Sparkles, Star, Play } from 'lucide-react';
+import { X, Clock, Check } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getPlatformInfo } from '../utils/platformHelper';
 import { PriorityBadge } from './common/PriorityBadge';
-import { TactileSwitch } from './common/TactileSwitch';
+import { PHASE_COLORS } from './MCUCard';
+import { HORIZONTAL_POSTERS } from '../data/horizontalPosters';
+import { SMOOTH_EASE } from '../utils/motion';
+
+/** Colores por prioridad, los mismos del mazo "Siguiente en tu lista". */
+const PRIORITY_THEME: Record<string, { mid: string; end: string }> = {
+  esencial: { mid: 'rgba(168,21,28,0.78)', end: '#C81D25' },
+  recomendada: { mid: 'rgba(4,120,87,0.78)', end: '#059669' },
+  complementaria: { mid: 'rgba(180,83,9,0.78)', end: '#D97706' },
+  opcional: { mid: 'rgba(63,63,70,0.8)', end: '#52525B' },
+};
+
+const TYPE_LABEL: Record<string, string> = { movie: 'Película', series: 'Serie', special: 'Especial' };
 
 interface DetailModalProps {
   item: MCUItem | null;
   onClose: () => void;
 }
 
+const stagger = (delay: number) => ({
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: 6 },
+  transition: { duration: 0.55, delay, ease: SMOOTH_EASE },
+});
+
+const SectionLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <span className="block font-sans text-[10px] md:text-[11px] font-bold uppercase tracking-[0.12em] text-white/45 mb-1.5">
+    {children}
+  </span>
+);
+
 export const DetailModal: React.FC<DetailModalProps> = ({ item, onClose }) => {
   const { watchedIds, ratings, toggleWatched, setRating } = useMCU();
 
-  const synopsisRef = useRef<HTMLDivElement>(null);
-  const [hasMoreContent, setHasMoreContent] = useState(false);
-
-  const checkSynopsisScroll = useCallback(() => {
-    const el = synopsisRef.current;
-    if (!el) return;
-    const hasScrollableOverflow = el.scrollHeight > el.clientHeight;
-    const isScrolledToBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
-    setHasMoreContent(hasScrollableOverflow && !isScrolledToBottom);
-  }, []);
-
-  // Recalculate scroll and fade when item changes without forced layout timers
-  useEffect(() => {
-    if (item && synopsisRef.current) {
-      synopsisRef.current.scrollTop = 0;
-      const rId = requestAnimationFrame(checkSynopsisScroll);
-      return () => cancelAnimationFrame(rId);
-    }
-  }, [item, checkSynopsisScroll]);
-
-  // Recalculate on window resize
-  useEffect(() => {
-    window.addEventListener('resize', checkSynopsisScroll);
-    return () => window.removeEventListener('resize', checkSynopsisScroll);
-  }, [checkSynopsisScroll]);
-
-  // Clean body scroll lock without full-document layout shift
+  // Bloquea el scroll de fondo sin saltos de layout
   useEffect(() => {
     if (!item) return;
-
     const originalOverflow = document.body.style.overflow;
-    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
     const originalPaddingRight = document.body.style.paddingRight;
-
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = 'hidden';
-    if (scrollbarWidth > 0) {
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
-    }
-
+    if (scrollbarWidth > 0) document.body.style.paddingRight = `${scrollbarWidth}px`;
     return () => {
       document.body.style.overflow = originalOverflow;
       document.body.style.paddingRight = originalPaddingRight;
     };
   }, [item]);
 
-  // Close modal on Escape key press
+  // Cierra con Escape
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -71,295 +65,197 @@ export const DetailModal: React.FC<DetailModalProps> = ({ item, onClose }) => {
 
   const isWatched = item ? watchedIds.has(item.id) : false;
   const currentRating = item ? ratings[item.id] : undefined;
-
   const platformInfo = getPlatformInfo(item?.urlOficial, item);
-
-  const getTypeText = () => {
-    if (!item) return '';
-    switch (item.tipo) {
-      case 'movie':
-        return 'Película';
-      case 'series':
-        return 'Serie';
-      case 'special':
-        return 'Especial';
-    }
-  };
-
-  const getTypeIcon = () => {
-    if (!item) return null;
-    switch (item.tipo) {
-      case 'movie':
-        return <Film className="w-4 h-4 text-zinc-700" />;
-      case 'series':
-        return <Tv className="w-4 h-4 text-amber-600" />;
-      case 'special':
-        return <Sparkles className="w-4 h-4 text-amber-500" />;
-    }
-  };
-
-  // Material Motion Cubic Easing Curve (optimized for 60fps)
-  const transitionEase: [number, number, number, number] = [0.16, 1, 0.3, 1];
+  const theme = PRIORITY_THEME[item?.prioridad ?? ''] ?? PRIORITY_THEME.esencial;
+  const phaseColor = item ? PHASE_COLORS[item.fase] ?? '#F87171' : '#F87171';
+  const heroImage = item ? item.urlPosterHorizontal || HORIZONTAL_POSTERS[item.id] || item.urlPoster : '';
 
   return (
     <AnimatePresence>
       {item && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 select-none overflow-hidden">
-          
-          {/* Backdrop Blur & Soft Darkening Overlay */}
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
+          {/* Fondo oscurecido */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25, ease: transitionEase }}
-            className="fixed inset-0 bg-black/60 backdrop-blur-md z-0 cursor-pointer"
+            transition={{ duration: 0.4, ease: SMOOTH_EASE }}
+            className="fixed inset-0 bg-[#05060A]/75 backdrop-blur-md cursor-pointer"
             onClick={onClose}
           />
 
-          {/* Hardware-Accelerated Modal Container Transform */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 12 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={item.titulo}
+            initial={{ opacity: 0, scale: 0.96, y: 18 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ duration: 0.28, ease: transitionEase }}
+            exit={{ opacity: 0, scale: 0.97, y: 12 }}
+            transition={{ duration: 0.5, ease: SMOOTH_EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="relative z-10 w-full max-w-2xl bg-white border border-zinc-200 rounded-[24px] shadow-2xl flex flex-col sm:flex-row overflow-hidden text-zinc-900 min-h-0 sm:min-h-[380px] max-h-[min(92vh,560px)] sm:max-h-[min(85vh,500px)] my-auto"
+            className="relative w-full max-w-[460px] md:max-w-[760px] xl:max-w-[860px] max-h-[92vh] flex flex-col rounded-[28px] overflow-hidden glass-panel bg-[#0D0E17]/90 shadow-[0_30px_80px_-16px_rgba(0,0,0,0.9)] text-white"
           >
-            
-            {/* Left Side: Full-height Poster Container */}
-            <div className="w-full sm:w-[38%] md:w-[40%] relative bg-zinc-900 shrink-0 border-b sm:border-b-0 sm:border-r border-zinc-100 overflow-hidden h-[135px] max-h-[140px] sm:h-auto sm:min-h-full sm:max-h-none">
-              <img
-                src={item.urlPoster}
-                alt={item.titulo}
-                className="w-full h-full object-cover absolute inset-0"
-              />
-            </div>
+            <div className="overflow-y-auto custom-scrollbar">
+              {/* Cabecera cinematográfica */}
+              <div className="relative h-[220px] md:h-[300px] xl:h-[340px] shrink-0 overflow-hidden">
+                <img
+                  src={heroImage}
+                  alt=""
+                  className="absolute inset-0 w-full h-full object-cover object-[70%_center]"
+                  onError={(e) => {
+                    if (e.currentTarget.src !== item.urlPoster) e.currentTarget.src = item.urlPoster;
+                  }}
+                />
+                {/* Degradado según la prioridad */}
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background: `linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 32%, ${theme.mid} 82%, ${theme.end} 100%)`,
+                  }}
+                />
+                <div className="absolute inset-0 hidden md:block bg-gradient-to-r from-black/50 via-black/10 to-transparent" />
 
-            {/* Right Side: Details & Action Column */}
-            <div className="flex-1 flex flex-col justify-between p-3.5 sm:p-5 md:p-6 bg-white relative z-10 space-y-2 sm:space-y-3 overflow-y-auto custom-scrollbar">
-              
-              {/* Top Row: Category Badge (Left) & Action Buttons (Right) */}
-              <motion.div
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.3, delay: 0.43, ease: transitionEase }}
-                className="flex items-center justify-between gap-2 shrink-0"
-              >
-                <div>
+                <div className="absolute top-4 left-5 md:top-6 md:left-8 drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">
                   <PriorityBadge priority={item.prioridad} variant="modal" />
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    onClick={onClose}
-                    className="p-1.5 text-zinc-500 hover:text-zinc-900 transition-all hover:scale-110 cursor-pointer ml-1"
-                    title="Cerrar"
-                  >
-                    <X className="w-5 h-5 stroke-[2]" />
-                  </button>
-                </div>
-              </motion.div>
-
-              {/* Middle Section: Staggered Content Details */}
-              <div className="space-y-2 sm:space-y-2.5 my-auto">
-                
-                {/* Stagger 1: Title */}
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 6 }}
-                  transition={{ duration: 0.3, delay: 0.18, ease: transitionEase }}
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="absolute top-3 right-3 md:top-5 md:right-5 w-10 h-10 rounded-full glass-btn text-white flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
+                  title="Cerrar"
+                  aria-label="Cerrar"
                 >
-                  <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 leading-snug">
+                  <X className="w-[18px] h-[18px]" strokeWidth={2.2} />
+                </button>
+
+                <motion.div {...stagger(0.12)} className="absolute inset-x-5 bottom-4 md:inset-x-8 md:bottom-6">
+                  <h2 className="font-display font-extrabold text-[28px] md:text-[44px] leading-[1.05] tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)] line-clamp-2">
                     {item.titulo}
                   </h2>
-                </motion.div>
-
-                {/* Stagger 2: Phase, Type, Release Year & Duration */}
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 6 }}
-                  transition={{ duration: 0.3, delay: 0.23, ease: transitionEase }}
-                  className="flex items-center flex-wrap gap-x-2.5 gap-y-1 font-display text-xs text-zinc-700 font-bold uppercase tracking-wider"
-                >
-                  <span className="text-[#C81D25] uppercase tracking-wider font-bold">
-                    {item.fase}
-                  </span>
-                  <span className="text-zinc-300">•</span>
-                  <span className="flex items-center gap-1.5 text-zinc-800">
-                    {getTypeIcon()}
-                    <span>{getTypeText()}</span>
-                  </span>
-                  <span className="text-zinc-300">•</span>
-                  <span className="font-bold text-zinc-800">{item.anioLanzamiento}</span>
-                  {item.duracion && (
-                    <>
-                      <span className="text-zinc-300">•</span>
-                      <span className="flex items-center gap-1 font-bold text-zinc-800">
-                        <Clock className="w-3.5 h-3.5 text-[#C81D25]" /> {item.duracion}
-                      </span>
-                    </>
-                  )}
-                </motion.div>
-
-                {/* Stagger 3: Main Character */}
-                {item.personajePrincipal && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 6 }}
-                    transition={{ duration: 0.3, delay: 0.28, ease: transitionEase }}
-                  >
-                    <span className="text-[10px] text-zinc-500 uppercase font-medium tracking-wider block mb-0.5">
-                      Personaje Principal:
-                    </span>
-                    <p className="text-xs font-normal text-zinc-900">
-                      {item.personajePrincipal}
-                    </p>
-                  </motion.div>
-                )}
-
-                {/* Stagger 4: Synopsis */}
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 6 }}
-                  transition={{ duration: 0.3, delay: 0.33, ease: transitionEase }}
-                >
-                  <h3 className="text-[10px] text-zinc-500 uppercase font-medium tracking-wider mb-1">
-                    Sinopsis
-                  </h3>
-                  <div className="relative">
-                    <div
-                      ref={synopsisRef}
-                      onScroll={checkSynopsisScroll}
-                      className="max-h-[65px] sm:max-h-[90px] overflow-y-auto pr-1.5 text-xs text-zinc-700 leading-relaxed font-normal custom-scrollbar select-text"
-                    >
-                      {item.resumen || 'Sin descripción disponible.'}
-                    </div>
-                    <div
-                      className={`pointer-events-none absolute bottom-0 left-0 right-0 h-3.5 bg-gradient-to-t from-white via-white/80 to-transparent transition-opacity duration-200 ${
-                        hasMoreContent ? 'opacity-100' : 'opacity-0'
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </div>
-                </motion.div>
-
-                {/* Stagger 5: Rating Selector (1 to 10 inside Parent Pill Container) */}
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 6 }}
-                  transition={{ duration: 0.3, delay: 0.36, ease: transitionEase }}
-                  className="space-y-1 sm:space-y-1.5 pt-0.5 sm:pt-1"
-                >
-                  <div className="flex items-center justify-between px-0.5">
-                    <span className="text-[10px] text-zinc-500 uppercase font-medium tracking-wider flex items-center gap-1">
-                      <span>Tu Puntuación:</span>
-                      {currentRating !== undefined && (
-                        <span className="text-amber-600 font-bold text-xs flex items-center gap-0.5 ml-1">
-                          <Star className="w-3 h-3 fill-amber-400 text-amber-500" />
-                          <span>{currentRating}/10</span>
+                  <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-sans font-bold text-[11px] md:text-sm text-white/85">
+                    <span style={{ color: phaseColor }}>{item.fase}</span>
+                    <span className="text-white/40">·</span>
+                    <span>{TYPE_LABEL[item.tipo]}</span>
+                    <span className="text-white/40">·</span>
+                    <span>{item.anioLanzamiento}</span>
+                    {item.duracion && (
+                      <>
+                        <span className="text-white/40">·</span>
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5 text-white/70" /> {item.duracion}
                         </span>
-                      )}
-                    </span>
-                    {currentRating !== undefined && (
-                      <button
-                        type="button"
-                        onClick={() => setRating(item.id, null)}
-                        className="text-[10px] text-zinc-400 hover:text-red-500 font-medium transition-colors cursor-pointer"
-                      >
-                        Quitar nota
-                      </button>
+                      </>
                     )}
-                  </div>
-
-                  {/* Parent Pill Container */}
-                  <div className="relative bg-zinc-100 border border-zinc-200/90 rounded-full p-1 flex items-center justify-between gap-0.5 shadow-[inset_0_2px_4px_rgba(0,0,0,0.12)]">
-                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => {
-                      const isSelected = currentRating === num;
-                      return (
-                        <button
-                          key={num}
-                          type="button"
-                          onClick={() => setRating(item.id, isSelected ? null : num)}
-                          className="relative flex-1 h-6 sm:h-7 text-[11px] sm:text-xs cursor-pointer flex items-center justify-center transition-colors select-none z-10"
-                          title={`Puntuar con ${num}`}
-                        >
-                          {isSelected && (
-                            <motion.div
-                              layoutId="activeRatingPill"
-                              className="absolute inset-0 rating-pill-crystal rounded-full -z-10"
-                              transition={{
-                                type: 'spring',
-                                stiffness: 400,
-                                damping: 30,
-                                mass: 0.8
-                              }}
-                            />
-                          )}
-                          <span className={isSelected ? 'text-zinc-950 font-bold drop-shadow-2xs' : 'text-zinc-600 hover:text-zinc-900 font-medium'}>
-                            {num}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  </p>
                 </motion.div>
-
               </div>
 
-              {/* Bottom Row: Stagger 5 - Watch Link & Watched Toggle with Mechanical Hardware Switch (Footer) */}
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 6 }}
-                transition={{ duration: 0.3, delay: 0.38, ease: transitionEase }}
-                className="flex items-center justify-between shrink-0 pt-1.5 sm:pt-2 border-t border-zinc-100 gap-3"
-              >
-                {platformInfo.inTheaters ? (
-                  <div
-                    title={platformInfo.tooltip}
-                    className={`inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs font-semibold tracking-wide select-none shrink-0 cursor-default ${platformInfo.buttonClasses}`}
-                  >
-                    {platformInfo.renderLeadingIcon('w-3.5 h-3.5')}
-                    <span>{platformInfo.label}</span>
+              {/* Cuerpo */}
+              <div className="p-5 md:p-8 grid gap-6 md:grid-cols-[1.35fr_1fr] md:gap-8">
+                <motion.div {...stagger(0.2)} className="space-y-4 min-w-0">
+                  {item.personajePrincipal && (
+                    <div>
+                      <SectionLabel>Personaje principal</SectionLabel>
+                      <p className="font-sans text-sm font-semibold text-white">{item.personajePrincipal}</p>
+                    </div>
+                  )}
+                  <div>
+                    <SectionLabel>Sinopsis</SectionLabel>
+                    <p className="font-sans text-[13px] md:text-sm leading-relaxed text-white/75 select-text">
+                      {item.resumen || 'Sin descripción disponible.'}
+                    </p>
                   </div>
-                ) : (
-                  <a
-                    href={platformInfo.watchUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    title={platformInfo.tooltip}
-                    className={`inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs font-semibold tracking-wide transition-all duration-200 hover:scale-[1.03] active:scale-95 cursor-pointer select-none group/watch ${platformInfo.buttonClasses}`}
-                  >
-                    {platformInfo.renderLeadingIcon('w-3.5 h-3.5')}
-                    <span>{platformInfo.label}</span>
-                    {platformInfo.renderLogo('w-4 h-4 sm:w-4.5 sm:h-4.5')}
-                  </a>
-                )}
+                </motion.div>
 
-                <div
-                  onClick={() => toggleWatched(item.id)}
-                  className="flex items-center gap-2.5 sm:gap-3 cursor-pointer select-none group/toggle shrink-0"
-                >
-                  <span className="text-xs font-semibold text-zinc-900 group-hover/toggle:text-[#C81D25] transition-colors">
-                    {isWatched ? 'Visto' : 'Marcar como visto'}
-                  </span>
-                  <TactileSwitch
-                    checked={isWatched}
-                    onChange={() => toggleWatched(item.id)}
-                    size="md"
-                  />
-                </div>
-              </motion.div>
+                <motion.div {...stagger(0.28)} className="flex flex-col gap-5 min-w-0">
+                  {/* Puntuación */}
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <SectionLabel>Tu puntuación</SectionLabel>
+                      {currentRating !== undefined && (
+                        <button
+                          type="button"
+                          onClick={() => setRating(item.id, null)}
+                          className="mb-1.5 font-sans text-[11px] text-white/45 hover:text-white transition-colors cursor-pointer"
+                        >
+                          Quitar nota
+                        </button>
+                      )}
+                    </div>
+                    <div className="glass-card rounded-full p-1 grid grid-cols-10 gap-0.5">
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => {
+                        const isSelected = currentRating === num;
+                        return (
+                          <button
+                            key={num}
+                            type="button"
+                            onClick={() => setRating(item.id, isSelected ? null : num)}
+                            className={`relative h-8 rounded-full font-sans text-xs cursor-pointer flex items-center justify-center transition-colors ${
+                              isSelected ? 'text-[#12131A] font-bold' : 'text-white/60 hover:text-white hover:bg-white/[0.08] font-medium'
+                            }`}
+                            title={`Puntuar con ${num}`}
+                            aria-pressed={isSelected}
+                          >
+                            {isSelected && (
+                              <motion.span
+                                layoutId="activeRatingPill"
+                                className="absolute inset-0 rounded-full bg-white"
+                                transition={{ type: 'spring', stiffness: 400, damping: 30, mass: 0.8 }}
+                              />
+                            )}
+                            <span className="relative">{num}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
 
+                  {/* Acciones */}
+                  <div className="flex flex-col gap-2.5 md:mt-auto">
+                    <button
+                      type="button"
+                      onClick={() => toggleWatched(item.id)}
+                      aria-pressed={isWatched}
+                      className={`h-[50px] rounded-full flex items-center justify-center gap-2 font-sans font-bold text-[15px] cursor-pointer active:scale-[0.98] transition-all ${
+                        isWatched
+                          ? 'bg-gradient-to-b from-[#E62429] to-[#A8151C] border border-white/35 shadow-[0_0_14px_rgba(230,36,41,0.45)] text-white'
+                          : 'bg-white text-[#12131A] shadow-[0_8px_16px_rgba(0,0,0,0.35)]'
+                      }`}
+                    >
+                      <Check
+                        className="w-[18px] h-[18px]"
+                        strokeWidth={3}
+                        style={{ color: isWatched ? undefined : theme.end }}
+                      />
+                      {isWatched ? 'Vista' : 'Marcar como vista'}
+                    </button>
+
+                    {platformInfo.inTheaters ? (
+                      <div
+                        title={platformInfo.tooltip}
+                        className="h-[50px] rounded-full glass-btn flex items-center justify-center gap-2 font-sans font-semibold text-sm text-white/90"
+                      >
+                        {platformInfo.renderLeadingIcon('w-4 h-4')}
+                        <span>{platformInfo.label}</span>
+                      </div>
+                    ) : (
+                      <a
+                        href={platformInfo.watchUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={platformInfo.tooltip}
+                        className="h-[50px] rounded-full glass-btn flex items-center justify-center gap-2 font-sans font-semibold text-sm text-white cursor-pointer active:scale-[0.98] transition-transform"
+                      >
+                        {platformInfo.renderLeadingIcon('w-4 h-4')}
+                        <span>{platformInfo.label}</span>
+                        {platformInfo.renderLogo('w-5 h-5')}
+                      </a>
+                    )}
+                  </div>
+                </motion.div>
+              </div>
             </div>
-
           </motion.div>
         </div>
       )}
