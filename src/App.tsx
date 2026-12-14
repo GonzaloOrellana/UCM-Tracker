@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { MCUProvider, useMCU } from './context/MCUContext';
 import { Topbar } from './components/Topbar';
@@ -57,6 +57,8 @@ const TrackerMainApp: React.FC = () => {
       // Ignorar error
     }
     setIsGuestMode(true);
+    // Entrar como invitado siempre arranca en el Inicio, no en la última sección guardada
+    setCurrentView('dashboard');
   };
 
   const handleExitGuest = () => {
@@ -66,6 +68,8 @@ const TrackerMainApp: React.FC = () => {
       // Ignorar error
     }
     setIsGuestMode(false);
+    // Al salir, olvidar la sección actual (suele ser Perfil) para que la próxima entrada empiece en el Inicio
+    setCurrentView('dashboard');
   };
 
   // Detect Password Recovery Event from Supabase Link
@@ -81,6 +85,17 @@ const TrackerMainApp: React.FC = () => {
 
     return () => subscription.unsubscribe();
   }, []);
+
+  // Al cerrar sesión (había usuario y ya no), volver al Inicio para la próxima entrada
+  const hadUserRef = useRef(false);
+  useEffect(() => {
+    if (user) {
+      hadUserRef.current = true;
+    } else if (hadUserRef.current) {
+      hadUserRef.current = false;
+      setCurrentView('dashboard');
+    }
+  }, [user, setCurrentView]);
 
   // Limpiar modo invitado si el usuario inicia sesión formalmente
   useEffect(() => {
