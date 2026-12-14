@@ -330,7 +330,7 @@ const RoadmapCanvasContent: React.FC<RoadmapViewProps> = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 1.15, ease: SMOOTH_EASE }}
-      className="fixed inset-0 z-0 md:relative md:inset-auto md:z-auto w-full md:h-[calc(100vh-140px)] md:min-h-[620px] md:rounded-[28px] overflow-hidden md:border md:border-white/10 md:shadow-[0_24px_60px_rgba(0,0,0,0.85)] bg-[#07080F] flex flex-col"
+      className="fixed inset-0 z-0 md:relative md:inset-auto md:z-auto w-full md:h-[calc(100vh-140px)] md:min-h-[620px] md:rounded-[28px] overflow-hidden md:border md:border-white/10 md:shadow-[0_24px_60px_rgba(0,0,0,0.85)] bg-[#040714] flex flex-col"
     >
       {/* Cabecera flotante: título glass + localizar, y chips de fase (Figma · "Mapa del UCM") */}
       <div className="absolute top-0 inset-x-0 z-40 pointer-events-none px-4 md:px-5 pt-[max(16px,env(safe-area-inset-top))] md:pt-5 flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-6">

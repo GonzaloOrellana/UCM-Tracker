@@ -70,7 +70,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onContinueAsGuest, onForgo
   ];
 
   return (
-    <div className="relative min-h-screen w-full bg-[#08090E] flex flex-col items-center justify-center p-4 sm:p-6 overflow-x-hidden font-sans text-white select-none">
+    <div className="relative min-h-screen w-full bg-[#040714] flex flex-col items-center justify-center p-4 sm:p-6 overflow-x-hidden font-sans text-white select-none">
 
       {/* Responsive Cinematic Wallpaper (Native single-asset load via picture element) */}
       <picture className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -84,8 +84,8 @@ export const LoginView: React.FC<LoginViewProps> = ({ onContinueAsGuest, onForgo
       </picture>
 
       {/* Dark Vignette & Soft Scrim Overlays */}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#08090E] via-black/40 to-[#08090E]/80 pointer-events-none" />
-      <div className="absolute inset-0 bg-radial from-transparent via-black/30 to-[#08090E]/90 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#040714] via-black/40 to-[#040714]/80 pointer-events-none" />
+      <div className="absolute inset-0 bg-radial from-transparent via-black/30 to-[#040714]/90 pointer-events-none" />
 
       {/* Deep Radial Nebula Behind Central Card */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[650px] bg-gradient-to-tr from-violet-900/20 via-red-900/15 to-transparent rounded-full blur-[120px] pointer-events-none" />
@@ -288,7 +288,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onContinueAsGuest, onForgo
                 key={idx}
                 src={src}
                 alt="Community Member"
-                className="w-6 h-6 rounded-full object-cover border-[1.5px] border-[#08090E] shadow-sm relative"
+                className="w-6 h-6 rounded-full object-cover border-[1.5px] border-[#040714] shadow-sm relative"
                 style={{ zIndex: 10 - idx }}
               />
             ))}

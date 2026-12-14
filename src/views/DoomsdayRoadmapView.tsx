@@ -33,7 +33,7 @@ export const DoomsdayRoadmapView: React.FC<DoomsdayRoadmapViewProps> = () => {
     }
   };
 
-  // Resetear scroll al tope y fijar fondo negro para la sección de Doomsday
+  // Resetear scroll al tope al entrar a la sección de Doomsday
   useEffect(() => {
     window.scrollTo(0, 0);
     document.documentElement.scrollTop = 0;
@@ -45,12 +45,7 @@ export const DoomsdayRoadmapView: React.FC<DoomsdayRoadmapViewProps> = () => {
       document.body.scrollTop = 0;
     });
 
-    const prevBg = document.body.style.backgroundColor;
-    document.body.style.backgroundColor = '#000000';
-    return () => {
-      cancelAnimationFrame(rId);
-      document.body.style.backgroundColor = prevBg;
-    };
+    return () => cancelAnimationFrame(rId);
   }, []);
 
   // Helper to get production item from context

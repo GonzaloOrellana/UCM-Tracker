@@ -136,7 +136,7 @@ const TrackerMainApp: React.FC = () => {
     return (
       <Suspense
         fallback={
-          <div className="min-h-screen bg-[#0C0D17] flex items-center justify-center">
+          <div className="min-h-screen bg-[#040714] flex items-center justify-center">
             <div className="w-8 h-8 border-2 border-[#C81D25] border-t-transparent rounded-full animate-spin" />
           </div>
         }
@@ -156,7 +156,7 @@ const TrackerMainApp: React.FC = () => {
   // Si está resolviendo la sesión de Supabase inicialmente
   if (authLoading && !isGuestMode && currentView !== 'privacy' && currentView !== 'terms') {
     return (
-      <div className="min-h-screen bg-[#0C0D17] flex items-center justify-center">
+      <div className="min-h-screen bg-[#040714] flex items-center justify-center">
         <div className="w-8 h-8 border-2 border-[#C81D25] border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -178,14 +178,8 @@ const TrackerMainApp: React.FC = () => {
 
   return (
     <>
-      {/* Main Page Container with Custom Linear Gradient Background */}
-      <div
-        className={`min-h-screen ${
-          currentView === 'doomsday'
-            ? 'bg-black text-white'
-            : 'bg-crextio-dashboard-gradient text-white'
-        } font-sans flex flex-col items-center px-5 py-3 sm:p-6 lg:px-6 lg:py-3 xl:px-8 xl:py-4 pb-28 md:pb-6 lg:pb-3 xl:pb-4 transition-colors duration-500`}
-      >
+      {/* Main Page Container */}
+      <div className="min-h-screen bg-[#040714] text-white font-sans flex flex-col items-center px-5 py-3 sm:p-6 lg:px-6 lg:py-3 xl:px-8 xl:py-4 pb-28 md:pb-6 lg:pb-3 xl:pb-4">
         <div
           className="w-full max-w-[1580px] 3xl:max-w-[1800px] flex-1 flex flex-col space-y-2.5 sm:space-y-3.5 xl:space-y-4"
         >
