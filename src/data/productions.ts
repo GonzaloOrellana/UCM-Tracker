@@ -2028,6 +2028,8 @@ const RAW_PRODUCTIONS: MCUItem[] = [
     "duracion": "Por anunciar",
     "personajePrincipal": "Doctor Doom & Vengadores",
     "colorAcento": "#4CAF50",
+    "urlOficial": "https://www.marvel.com/movies/avengers-doomsday",
+    "enCines": true,
     "ordenListaMaestra": 90,
     "prioridad": "esencial"
   },

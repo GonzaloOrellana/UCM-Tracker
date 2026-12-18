@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Ticket } from 'lucide-react';
 
 export interface CountdownTime {
   months: string;
@@ -93,11 +94,49 @@ export const DoomsdayCountdown: React.FC<DoomsdayCountdownProps> = ({ compact = 
   const [timeLeft, setTimeLeft] = useState<CountdownTime>(() => calculateDoomsdayCountdown(TARGET_DATE));
 
   useEffect(() => {
+    if (timeLeft.isExpired) return;
     const interval = setInterval(() => {
       setTimeLeft(calculateDoomsdayCountdown(TARGET_DATE));
     }, 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [timeLeft.isExpired]);
+
+  // Ya se estrenó: en lugar de la cuenta en cero, el aviso de que está en cines.
+  if (timeLeft.isExpired) {
+    if (compact) {
+      return (
+        <span className="inline-flex items-center gap-1 font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-300">
+          <Ticket className="w-3.5 h-3.5 stroke-[2.2]" />
+          Ya en cines
+        </span>
+      );
+    }
+    return (
+      <div className="relative w-full flex flex-col items-center justify-center pt-1 pb-3 sm:pb-4 select-none" role="status">
+        <div className="flex items-center gap-2.5 sm:gap-4">
+          <Ticket className="w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 text-emerald-400 stroke-[1.8] drop-shadow-[0_0_12px_rgba(16,185,129,0.45)]" />
+          <span className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold uppercase text-white tracking-[0.14em] [text-shadow:0_0_16px_rgba(255,255,255,0.35)]">
+            Ya en cines
+          </span>
+        </div>
+        <p className="mt-2 sm:mt-3 text-[11px] sm:text-xs md:text-sm text-zinc-400 tracking-[0.18em] uppercase font-display text-center">
+          Por ahora solo en salas · Todavía no está en streaming
+        </p>
+        <div className="mt-3 sm:mt-4 flex items-center justify-center gap-2 text-[9px] sm:text-[11px] text-zinc-400/90 tracking-widest font-display">
+          <img
+            src="/vecteezy_marvel-comics-logotype_.webp"
+            alt="Marvel"
+            loading="lazy"
+            decoding="async"
+            className="h-3.5 sm:h-4 w-auto object-contain rounded-[2px] shadow-sm select-none"
+          />
+          <span className="font-medium tracking-[0.22em] uppercase text-zinc-300">
+            © 2026 MARVEL • ESTRENADA EL 18 DE DICIEMBRE
+          </span>
+        </div>
+      </div>
+    );
+  }
 
   if (compact) {
     return (
