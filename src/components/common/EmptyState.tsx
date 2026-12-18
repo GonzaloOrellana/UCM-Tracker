@@ -75,10 +75,10 @@ export const EmptyState: React.FC<EmptyStateProps> = ({ onAction, actionLabel = 
   return (
     <motion.div {...fadeUp(delay, { y: 20, scale: 0.98, duration: 0.75 })} role="status" className="py-10 sm:py-14 px-1">
       {/* Carcasa del dispositivo */}
-      <div className="mx-auto max-w-[560px] rounded-[22px] p-[10px] bg-gradient-to-b from-zinc-500/40 via-zinc-700/40 to-zinc-800/50 border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.55)]">
+      <div className="mx-auto max-w-[560px] rounded-[18px] p-[4px] bg-gradient-to-b from-zinc-500/40 via-zinc-700/40 to-zinc-800/50 border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.55)]">
         {/* Pantalla */}
         <div
-          className="relative rounded-[14px] overflow-hidden p-3 sm:p-4"
+          className="relative rounded-[14px] overflow-hidden p-2 sm:p-2.5"
           style={{
             backgroundColor: '#140904',
             backgroundImage:
@@ -95,7 +95,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({ onAction, actionLabel = 
           />
 
           {/* Marco interno */}
-          <div className="relative flex gap-3 sm:gap-4 border-2 rounded-[4px] p-3 sm:p-4" style={{ borderColor: AMBER, ...MONO }}>
+          <div className="relative flex gap-3 sm:gap-4 border rounded-[4px] p-3 sm:p-4" style={{ borderColor: AMBER, ...MONO }}>
             <SideMarks />
 
             <div className="hidden sm:grid grid-rows-2 gap-4 pr-2" aria-hidden="true">
