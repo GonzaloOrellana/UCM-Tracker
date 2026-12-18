@@ -192,7 +192,7 @@ export const DOOMSDAY_CAST: CastMember[] = [
   { id: "patrick-stewart", actor: "Patrick Stewart", character: "Profesor X" },
   { id: "ian-mckellen", actor: "Ian McKellen", character: "Magneto" },
   { id: "james-marsden", actor: "James Marsden", character: "Cíclope" },
-  { id: "rebecca-romijn", actor: "Rebecca Romijn", character: "Mística" },
-  { id: "alan-cumming", actor: "Alan Cumming", character: "Rondador Nocturno" },
+  { id: "rebecca-romijn", actor: "Rebecca Romijn", character: "Mystique" },
+  { id: "alan-cumming", actor: "Alan Cumming", character: "Nightcrawler" },
   { id: "channing-tatum", actor: "Channing Tatum", character: "Gambito" },
 ];
