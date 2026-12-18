@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Check, ChevronLeft, ChevronRight, Info } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Info } from 'lucide-react';
 import { MCUItem } from '../../types/mcu';
 import { useMCU } from '../../context/MCUContext';
 import { DOOMSDAY_CAST, PREP_MILESTONES, QUICK_RECAP_ITEMS, PrepMilestone } from '../../data/doomsdayData';
@@ -87,15 +87,6 @@ const PrepCard: React.FC<{
   <div className="flex items-start gap-3.5">
     <div className="relative w-14 h-[84px] rounded-[10px] overflow-hidden shrink-0 bg-zinc-950 border border-white/10">
       {posterUrl && <img src={posterUrl} alt="" loading="lazy" className="w-full h-full object-cover" />}
-      {isWatched && (
-        <span
-          className="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-emerald-500 text-zinc-950 flex items-center justify-center shadow-[0_0_0_2px_rgba(4,7,20,0.85)]"
-          title="Vista"
-          aria-label="Vista"
-        >
-          <Check className="w-3 h-3" strokeWidth={3.5} />
-        </span>
-      )}
     </div>
     <div className="min-w-0 flex-1 pt-0.5">
       <h4 className="font-display text-[16px] font-bold text-white leading-tight truncate">{title}</h4>
@@ -155,9 +146,9 @@ export const DoomsdayPrepTab: React.FC<DoomsdayPrepTabProps> = ({ getProduction,
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-[22px] md:gap-8 lg:gap-12 items-start">
       {/* Imprescindibles */}
       <section className="space-y-2">
-        <motion.div {...fadeUpInView(0.05, { y: 20, duration: 1.0 })} className="space-y-2">
+        <motion.div {...fadeUpInView(0.05, { y: 20, duration: 1.0 })} className="flex flex-wrap items-center content-start gap-x-4 gap-y-2 lg:min-h-[51px]">
           <SectionTitle>Imprescindibles</SectionTitle>
-          <div className="flex md:inline-flex md:w-auto max-w-full items-center gap-2 h-[34px] px-3 rounded-[14px] bg-emerald-500/10 border border-emerald-500/15 text-emerald-300 text-[12px]">
+          <div className="inline-flex max-w-full items-center gap-2 h-[30px] px-3 rounded-[12px] bg-emerald-500/10 border border-emerald-500/15 text-emerald-300 text-[12px]">
             <Info className="w-4 h-4 shrink-0 text-emerald-400" />
             <span className="truncate">Se da por sentado que ya viste toda la Saga del Infinito.</span>
           </div>
