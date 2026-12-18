@@ -143,6 +143,8 @@ export const DoomsdayPrepTab: React.FC<DoomsdayPrepTabProps> = ({ getProduction,
         </motion.div>
       </div>
 
+      {/* Escritorio: Imprescindibles a la izquierda y el resumen a la derecha */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-[22px] md:gap-8 lg:gap-12 items-start">
       {/* Imprescindibles */}
       <section className="space-y-2">
         <motion.div {...fadeUpInView(0.05, { y: 20, duration: 1.0 })} className="space-y-2">
@@ -153,7 +155,7 @@ export const DoomsdayPrepTab: React.FC<DoomsdayPrepTabProps> = ({ getProduction,
           </div>
         </motion.div>
 
-        <div className="pt-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3 items-start">
+        <div className="pt-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-x-6 gap-y-3 items-start">
           {PREP_MILESTONES.map((milestone, idx) => (
             <motion.div
               key={milestone.id}
@@ -178,7 +180,7 @@ export const DoomsdayPrepTab: React.FC<DoomsdayPrepTabProps> = ({ getProduction,
           <p className="text-[12px] text-white/50">Con saber esto alcanza para entender Doomsday.</p>
         </motion.div>
 
-        <div className="pt-4 -mx-5 px-5 md:mx-0 md:px-0 flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-x-6 md:gap-y-4 overflow-x-auto md:overflow-visible no-scrollbar snap-x snap-mandatory scroll-px-5">
+        <div className="pt-4 -mx-5 px-5 md:mx-0 md:px-0 flex md:grid md:grid-cols-2 lg:grid-cols-1 gap-3 md:gap-x-6 md:gap-y-4 overflow-x-auto md:overflow-visible no-scrollbar snap-x snap-mandatory scroll-px-5">
           {QUICK_RECAP_ITEMS.map((recap, idx) => {
             const prod = getProduction(recap.productionId);
             const posterUrl = prod?.urlPoster || recap.posterUrl;
@@ -205,6 +207,7 @@ export const DoomsdayPrepTab: React.FC<DoomsdayPrepTabProps> = ({ getProduction,
           })}
         </div>
       </section>
+      </div>
     </motion.div>
   );
 };
