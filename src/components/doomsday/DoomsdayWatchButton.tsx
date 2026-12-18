@@ -38,7 +38,7 @@ export const DoomsdayWatchButton: React.FC<DoomsdayWatchButtonProps> = ({
       rel="noopener noreferrer"
       onClick={(e) => e.stopPropagation()}
       title={customTitle || platformInfo.tooltip}
-      className="glass-btn inline-flex items-center gap-2 h-8 pl-3 pr-2 rounded-full text-[12px] font-display font-semibold text-white tracking-wide transition-all duration-200 hover:border-emerald-400/50 hover:text-emerald-200 active:scale-95 cursor-pointer select-none group/watch"
+      className="glass-btn inline-flex items-center gap-2 h-8 pl-3 pr-2 rounded-full text-[12px] font-display font-semibold text-white tracking-wide transition-all duration-200 hover:text-emerald-200 active:scale-95 cursor-pointer select-none group/watch"
     >
       <Play className="w-3 h-3 fill-emerald-400 text-emerald-400 shrink-0 transition-transform group-hover/watch:scale-110" />
       <span>{displayLabel}</span>
