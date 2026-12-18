@@ -148,7 +148,7 @@ export const DoomsdayPrepTab: React.FC<DoomsdayPrepTabProps> = ({ getProduction,
       <section className="space-y-2">
         <motion.div {...fadeUpInView(0.05, { y: 20, duration: 1.0 })} className="flex flex-wrap items-center content-start gap-x-4 gap-y-2 lg:min-h-[51px]">
           <SectionTitle>Imprescindibles</SectionTitle>
-          <div className="inline-flex max-w-full items-center gap-2 h-[30px] px-3 rounded-[12px] bg-emerald-500/10 border border-emerald-500/15 text-emerald-300 text-[12px]">
+          <div className="inline-flex max-w-full items-center gap-1.5 text-emerald-300 text-[12px]">
             <Info className="w-4 h-4 shrink-0 text-emerald-400" />
             <span className="truncate">Se da por sentado que ya viste toda la Saga del Infinito.</span>
           </div>
