@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Info } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Info } from 'lucide-react';
 import { MCUItem } from '../../types/mcu';
 import { useMCU } from '../../context/MCUContext';
-import { PREP_MILESTONES, QUICK_RECAP_ITEMS, PrepMilestone } from '../../data/doomsdayData';
+import { DOOMSDAY_CAST, PREP_MILESTONES, QUICK_RECAP_ITEMS, PrepMilestone } from '../../data/doomsdayData';
 import { DoomsdayWatchButton } from './DoomsdayWatchButton';
 import { LiteYouTubeEmbed } from '../common/LiteYouTubeEmbed';
 import { SMOOTH_EASE, fadeUp, fadeUpInView } from '../../utils/motion';
@@ -16,6 +16,64 @@ interface DoomsdayPrepTabProps {
 const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <h3 className="font-display text-[20px] md:text-[22px] font-bold text-white tracking-tight">{children}</h3>
 );
+
+/** Reparto: carrusel horizontal de fotos redondas con actor y personaje. */
+const CastCarousel: React.FC = () => {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const scroll = (dir: -1 | 1) => {
+    const el = trackRef.current;
+    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' });
+  };
+
+  return (
+    <div className="pt-5 space-y-3">
+      <div className="flex items-center justify-between">
+        <h4 className="font-display text-[15px] md:text-[16px] font-bold text-white">Reparto</h4>
+        <div className="hidden md:flex items-center gap-2">
+          <button
+            type="button"
+            aria-label="Reparto anterior"
+            onClick={() => scroll(-1)}
+            className="glass-btn w-8 h-8 rounded-full flex items-center justify-center text-white cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" strokeWidth={2.5} />
+          </button>
+          <button
+            type="button"
+            aria-label="Reparto siguiente"
+            onClick={() => scroll(1)}
+            className="glass-btn w-8 h-8 rounded-full flex items-center justify-center text-white cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" strokeWidth={2.5} />
+          </button>
+        </div>
+      </div>
+      <div
+        ref={trackRef}
+        role="list"
+        aria-label="Reparto de Avengers: Doomsday"
+        className="flex gap-4 md:gap-5 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory -mx-5 px-5 scroll-px-5 md:mx-0 md:px-0 md:scroll-px-0"
+      >
+        {DOOMSDAY_CAST.map((member) => (
+          <div key={member.id} role="listitem" className="w-[78px] md:w-[84px] shrink-0 snap-start text-center">
+            <div className="mx-auto w-[68px] h-[68px] md:w-[76px] md:h-[76px] rounded-full overflow-hidden bg-zinc-900 border border-white/15 shadow-[0_0_0_3px_rgba(16,185,129,0.08)]">
+              <img
+                src={`/elenco/${member.id}.webp`}
+                alt={member.actor}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <p className="mt-2 font-display text-[12px] font-bold text-white leading-tight line-clamp-2">{member.actor}</p>
+            <p className="mt-0.5 text-[11px] text-emerald-300/80 leading-tight line-clamp-2">{member.character}</p>
+          </div>
+        ))}
+      </div>
+      <p className="text-[10px] text-white/30">Fotos: Wikimedia Commons</p>
+    </div>
+  );
+};
 
 /** Fila desplegable de "Imprescindibles" (Figma · póster + título + año · Vista + chevron) */
 const MilestoneRow: React.FC<{
@@ -128,7 +186,7 @@ export const DoomsdayPrepTab: React.FC<DoomsdayPrepTabProps> = ({ getProduction,
           />
         </motion.div>
 
-        <motion.div {...fadeUp(baseDelay, { y: 22, duration: 1.05 })} className="lg:order-1 space-y-2">
+        <motion.div {...fadeUp(baseDelay, { y: 22, duration: 1.05 })} className="lg:order-1 space-y-2 min-w-0">
           <SectionTitle>Sinopsis</SectionTitle>
           <p className="text-[14px] md:text-[15px] lg:text-[16px] text-white/80 leading-[1.45] lg:leading-[1.6]">
             Tras el colapso inminente de múltiples realidades desatado por las constantes incursiones multiversales, los
@@ -140,6 +198,7 @@ export const DoomsdayPrepTab: React.FC<DoomsdayPrepTabProps> = ({ getProduction,
           <p className="pt-0.5 text-[12px] text-white/50">
             Dirección: <strong className="text-white/70 font-semibold">Anthony y Joe Russo</strong>
           </p>
+          <CastCarousel />
         </motion.div>
       </div>
 

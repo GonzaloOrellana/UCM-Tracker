@@ -158,3 +158,41 @@ export const QUICK_RECAP_ITEMS: QuickRecapItem[] = [
       'En la escena post creditos vemos como Dr Doom desentierra a Wanda y dice: "Despierta bruja escarlata, tus poderes van a ser mios"',
   },
 ];
+
+/** Reparto de Avengers: Doomsday. Fotos en /public/elenco/<id>.webp (Wikimedia Commons). */
+export interface CastMember {
+  id: string;
+  actor: string;
+  character: string;
+}
+
+export const DOOMSDAY_CAST: CastMember[] = [
+  { id: "robert-downey-jr", actor: "Robert Downey Jr.", character: "Doctor Doom" },
+  { id: "chris-hemsworth", actor: "Chris Hemsworth", character: "Thor" },
+  { id: "chris-evans", actor: "Chris Evans", character: "Steve Rogers" },
+  { id: "anthony-mackie", actor: "Anthony Mackie", character: "Capitán América" },
+  { id: "pedro-pascal", actor: "Pedro Pascal", character: "Reed Richards" },
+  { id: "vanessa-kirby", actor: "Vanessa Kirby", character: "Sue Storm" },
+  { id: "joseph-quinn", actor: "Joseph Quinn", character: "Johnny Storm" },
+  { id: "ebon-moss-bachrach", actor: "Ebon Moss-Bachrach", character: "Ben Grimm" },
+  { id: "tom-hiddleston", actor: "Tom Hiddleston", character: "Loki" },
+  { id: "paul-rudd", actor: "Paul Rudd", character: "Ant-Man" },
+  { id: "letitia-wright", actor: "Letitia Wright", character: "Black Panther" },
+  { id: "winston-duke", actor: "Winston Duke", character: "M'Baku" },
+  { id: "tenoch-huerta", actor: "Tenoch Huerta Mejía", character: "Namor" },
+  { id: "simu-liu", actor: "Simu Liu", character: "Shang-Chi" },
+  { id: "florence-pugh", actor: "Florence Pugh", character: "Yelena Belova" },
+  { id: "sebastian-stan", actor: "Sebastian Stan", character: "Bucky Barnes" },
+  { id: "david-harbour", actor: "David Harbour", character: "Red Guardian" },
+  { id: "wyatt-russell", actor: "Wyatt Russell", character: "U.S. Agent" },
+  { id: "hannah-john-kamen", actor: "Hannah John-Kamen", character: "Ghost" },
+  { id: "lewis-pullman", actor: "Lewis Pullman", character: "Sentry" },
+  { id: "danny-ramirez", actor: "Danny Ramirez", character: "Falcon" },
+  { id: "kelsey-grammer", actor: "Kelsey Grammer", character: "Beast" },
+  { id: "patrick-stewart", actor: "Patrick Stewart", character: "Profesor X" },
+  { id: "ian-mckellen", actor: "Ian McKellen", character: "Magneto" },
+  { id: "james-marsden", actor: "James Marsden", character: "Cíclope" },
+  { id: "rebecca-romijn", actor: "Rebecca Romijn", character: "Mística" },
+  { id: "alan-cumming", actor: "Alan Cumming", character: "Rondador Nocturno" },
+  { id: "channing-tatum", actor: "Channing Tatum", character: "Gambito" },
+];
