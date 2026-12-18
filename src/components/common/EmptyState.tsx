@@ -1,54 +1,62 @@
 import React, { useMemo } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { RotateCcw } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { fadeUp } from '../../utils/motion';
 
-/** Frases para cuando no hay resultados; se elige una al azar en cada aparición. */
-const EMPTY_COPIES = [
-  {
-    title: 'Esta línea temporal está vacía',
-    text: 'Ninguna producción coincide con esos filtros. Probá con otra variante.',
-  },
-  {
-    title: 'Ni Uatu encuentra algo acá',
-    text: 'El Vigilante lo ve todo, pero con estos filtros no hay nada para ver.',
-  },
-  {
-    title: 'La TVA podó esta rama',
-    text: 'No quedó ninguna producción en esta variante. Probá con otros filtros.',
-  },
-];
+/**
+ * Estado vacío con la estética del TempPad de la TVA (serie Loki):
+ * pantalla ámbar con grilla, texto monoespaciado y el logo de la TVA.
+ * El naranja es solo de este cartel; el resto del sitio mantiene su paleta.
+ */
 
-/** Portal del multiverso apagado: anillos de chispas sin energía, con un brillo rojo tenue. */
-const DormantPortal: React.FC = () => {
-  const reduceMotion = useReducedMotion();
-  const spin = (duration: number, reverse = false) =>
-    reduceMotion
-      ? {}
-      : {
-          animate: { rotate: reverse ? -360 : 360 },
-          transition: { duration, ease: 'linear' as const, repeat: Infinity },
-        };
+const AMBER = '#FF8A2A';
+const MONO = { fontFamily: '"VT323", ui-monospace, "Courier New", monospace' };
 
-  return (
-    <div className="relative w-[132px] h-[132px] mx-auto" aria-hidden="true">
-      <div className="absolute inset-4 rounded-full bg-[#C81D25]/15 blur-2xl" />
-      <motion.svg viewBox="0 0 132 132" className="absolute inset-0" {...spin(60)}>
-        <circle cx="66" cy="66" r="60" fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="1.5" strokeDasharray="2 7" strokeLinecap="round" />
-      </motion.svg>
-      <motion.svg viewBox="0 0 132 132" className="absolute inset-0" {...spin(38, true)}>
-        <circle cx="66" cy="66" r="50" fill="none" stroke="rgba(200,29,37,0.5)" strokeWidth="2" strokeDasharray="14 10 4 10" strokeLinecap="round" />
-      </motion.svg>
-      <motion.svg viewBox="0 0 132 132" className="absolute inset-0" {...spin(24)}>
-        <circle cx="66" cy="66" r="40" fill="none" stroke="rgba(255,255,255,0.24)" strokeWidth="1.25" strokeDasharray="1 5" strokeLinecap="round" />
-      </motion.svg>
-      <svg viewBox="0 0 132 132" className="absolute inset-0">
-        <circle cx="66" cy="66" r="30" fill="#040714" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
-        <circle cx="66" cy="66" r="3" fill="rgba(200,29,37,0.55)" />
-      </svg>
-    </div>
-  );
-};
+/** Frases de cabecera; se elige una al azar en cada aparición. */
+const HEADERS = ['BÚSQUEDA PODADA', 'RAMA SIN EVENTOS', 'LÍNEA TEMPORAL VACÍA'];
+
+/** Logo de la TVA (vector provisto por Zalo, redibujado en SVG). */
+export const TvaLogo: React.FC<{ className?: string }> = ({ className }) => (
+  <svg viewBox="0 0 1887 800" className={className} role="img" aria-label="TVA">
+    <g fill="#FF6409">
+      <polygon points="0,0 235,0 0,357" />
+      <rect x="236" y="0" width="284" height="800" />
+      <polygon points="520,0 980,0 1190,377 960,800" />
+      <polygon points="1447,0 1887,800 1425,800 1215,422" />
+    </g>
+    <g fill="#B73D00">
+      <polygon points="1095,0 1398,0 1190,377 1038,102" />
+      <polygon points="1215,422 1368,697 1311,800 1008,800" />
+    </g>
+  </svg>
+);
+
+/** Íconos de línea al estilo de la pantalla del TempPad. */
+const TimeDoorIcon = () => (
+  <svg viewBox="0 0 48 56" className="w-10 h-12" fill="none" stroke={AMBER} strokeWidth="2.2" strokeLinejoin="round">
+    <path d="M8 6 L36 2 L36 50 L8 54 Z" />
+    <path d="M36 2 L42 6 L42 52 L36 50" />
+    <path d="M13 12 L31 9.5 L31 44 L13 47 Z" opacity="0.6" />
+  </svg>
+);
+
+const FolderIcon = () => (
+  <svg viewBox="0 0 56 44" className="w-12 h-10" fill="none" stroke={AMBER} strokeWidth="2.2" strokeLinejoin="round">
+    <path d="M4 8 H20 L25 13 H52 V40 H4 Z" />
+    <path d="M4 18 H52" opacity="0.6" />
+  </svg>
+);
+
+const SideMarks = () => (
+  <div className="hidden sm:flex flex-col items-center justify-center gap-3 pr-1" aria-hidden="true">
+    {['✕', '◆', '●', '✕', '■'].map((m, i) => (
+      <span key={i} className="text-[11px] leading-none" style={{ color: AMBER, opacity: 0.7 }}>
+        {m}
+      </span>
+    ))}
+  </div>
+);
+
+const pad = (n: number) => String(n).padStart(2, '0');
 
 interface EmptyStateProps {
   /** Acción para volver a mostrar resultados (ej.: limpiar filtros). */
@@ -57,29 +65,92 @@ interface EmptyStateProps {
   delay?: number;
 }
 
-/** Estado vacío del sitio: sin caja, portal apagado, texto con guiño Marvel y botón glass. */
 export const EmptyState: React.FC<EmptyStateProps> = ({ onAction, actionLabel = 'Limpiar filtros', delay = 0.06 }) => {
-  const copy = useMemo(() => EMPTY_COPIES[Math.floor(Math.random() * EMPTY_COPIES.length)], []);
+  const header = useMemo(() => HEADERS[Math.floor(Math.random() * HEADERS.length)], []);
+  const stamp = useMemo(() => {
+    const d = new Date();
+    return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+  }, []);
 
   return (
-    <motion.div
-      {...fadeUp(delay, { y: 20, scale: 0.98, duration: 0.75 })}
-      role="status"
-      className="py-12 sm:py-16 text-center max-w-md mx-auto"
-    >
-      <DormantPortal />
-      <h3 className="mt-6 font-display font-bold text-[20px] sm:text-[22px] text-white tracking-tight">{copy.title}</h3>
-      <p className="mt-2 font-sans text-[14px] text-white/55 leading-relaxed max-w-xs mx-auto">{copy.text}</p>
-      {onAction && (
-        <button
-          type="button"
-          onClick={onAction}
-          className="glass-btn mt-6 inline-flex items-center gap-2 h-10 px-5 rounded-full font-display font-semibold text-[13px] text-white cursor-pointer active:scale-95 transition-transform"
+    <motion.div {...fadeUp(delay, { y: 20, scale: 0.98, duration: 0.75 })} role="status" className="py-10 sm:py-14 px-1">
+      {/* Carcasa del dispositivo */}
+      <div className="mx-auto max-w-[560px] rounded-[22px] p-[10px] bg-gradient-to-b from-zinc-500/40 via-zinc-700/40 to-zinc-800/50 border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.55)]">
+        {/* Pantalla */}
+        <div
+          className="relative rounded-[14px] overflow-hidden p-3 sm:p-4"
+          style={{
+            backgroundColor: '#140904',
+            backgroundImage:
+              'linear-gradient(rgba(255,138,42,0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(255,138,42,0.09) 1px, transparent 1px)',
+            backgroundSize: '14px 14px',
+            boxShadow: 'inset 0 0 40px rgba(0,0,0,0.85), inset 0 0 90px rgba(255,120,30,0.08)',
+          }}
         >
-          <RotateCcw className="w-4 h-4" strokeWidth={2.25} />
-          {actionLabel}
-        </button>
-      )}
+          {/* Scanlines CRT */}
+          <div
+            className="pointer-events-none absolute inset-0 opacity-40"
+            style={{ backgroundImage: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.35) 0 1px, transparent 1px 3px)' }}
+            aria-hidden="true"
+          />
+
+          {/* Marco interno */}
+          <div className="relative flex gap-3 sm:gap-4 border-2 rounded-[4px] p-3 sm:p-4" style={{ borderColor: AMBER, ...MONO }}>
+            <SideMarks />
+
+            <div className="hidden sm:grid grid-rows-2 gap-4 pr-2" aria-hidden="true">
+              <div className="flex flex-col items-center gap-1">
+                <TimeDoorIcon />
+                <span className="text-[14px] leading-none tracking-wider" style={{ color: AMBER }}>
+                  TIMEDOOR
+                </span>
+              </div>
+              <div className="flex flex-col items-center gap-1">
+                <FolderIcon />
+                <span className="text-[14px] leading-none tracking-wider" style={{ color: AMBER }}>
+                  DIRECTORIO
+                </span>
+              </div>
+            </div>
+
+            <div className="flex-1 min-w-0 flex flex-col">
+              <p className="text-[22px] sm:text-[26px] leading-[1.05] tracking-wide" style={{ color: AMBER }}>
+                {header}
+                <span className="opacity-80">////</span>
+              </p>
+              <p className="text-[22px] sm:text-[26px] leading-[1.05] tracking-wide" style={{ color: AMBER }}>
+                <span className="underline underline-offset-4">S</span>ELECCIONÁ PROGRAMA
+              </p>
+
+              <p className="mt-2 text-[17px] sm:text-[19px] leading-tight" style={{ color: AMBER, opacity: 0.75 }}>
+                0 PRODUCCIONES EN ESTA RAMA. PROBÁ CON OTRA VARIANTE.
+              </p>
+
+              <div className="mt-3 flex flex-col items-start gap-1">
+                {onAction && (
+                  <button
+                    type="button"
+                    onClick={onAction}
+                    className="group text-[22px] sm:text-[24px] leading-none tracking-wide cursor-pointer px-1 -mx-1 rounded-[2px] transition-colors hover:bg-[#FF8A2A] hover:text-[#140904] focus-visible:bg-[#FF8A2A] focus-visible:text-[#140904] outline-none"
+                  >
+                    <span className="text-[#FF8A2A] group-hover:text-[#140904] group-focus-visible:text-[#140904]">
+                      1.{actionLabel.toUpperCase()}
+                      <span className="inline-block w-[0.55em] ml-1 animate-pulse">▌</span>
+                    </span>
+                  </button>
+                )}
+              </div>
+
+              <div className="mt-auto pt-4 flex items-end justify-between gap-3">
+                <span className="text-[13px] sm:text-[15px] leading-none tracking-wider" style={{ color: AMBER, opacity: 0.7 }}>
+                  {stamp} &nbsp; 8232.467 // 5751.202
+                </span>
+                <TvaLogo className="w-16 sm:w-20 h-auto shrink-0" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </motion.div>
   );
 };
