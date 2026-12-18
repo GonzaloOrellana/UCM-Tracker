@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, ChevronLeft, ChevronRight, Info } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Check, ChevronLeft, ChevronRight, Info } from 'lucide-react';
 import { MCUItem } from '../../types/mcu';
 import { useMCU } from '../../context/MCUContext';
 import { DOOMSDAY_CAST, PREP_MILESTONES, QUICK_RECAP_ITEMS, PrepMilestone } from '../../data/doomsdayData';
@@ -75,93 +75,42 @@ const CastCarousel: React.FC = () => {
   );
 };
 
-/** Fila desplegable de "Imprescindibles" (Figma · póster + título + año · Vista + chevron) */
-const MilestoneRow: React.FC<{
-  milestone: PrepMilestone;
-  getProduction: (id: string) => MCUItem | undefined;
+/** Tarjeta común de Imprescindibles y "No hace falta volver a verlas": póster a color, título, año y una línea de texto. */
+const PrepCard: React.FC<{
+  posterUrl?: string;
+  title: string;
+  year: string;
+  text: string;
   isWatched: boolean;
-  isOpen: boolean;
-  onToggle: () => void;
-}> = ({ milestone, getProduction, isWatched, isOpen, onToggle }) => {
-  const prod = getProduction(milestone.productionId);
-  const posterUrl = prod?.urlPoster || milestone.posterUrl;
-  const panelId = `prep-${milestone.id}`;
-
-  return (
-    <div className="rounded-[20px] p-[11px]">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={isOpen}
-        aria-controls={panelId}
-        className="w-full flex items-center gap-3 text-left cursor-pointer group"
-      >
-        <div className="w-12 h-[72px] rounded-[10px] overflow-hidden shrink-0 bg-zinc-950 border border-white/10">
-          {posterUrl && (
-            <img
-              src={posterUrl}
-              alt=""
-              loading="lazy"
-              className={`w-full h-full object-cover ${isWatched ? 'poster-watched' : ''}`}
-            />
-          )}
-        </div>
-        <div className="min-w-0 flex-1">
-          <h4
-            className={`font-display text-[16px] font-bold leading-tight truncate transition-colors ${
-              isWatched ? 'text-white/55' : 'text-white group-hover:text-emerald-300'
-            }`}
-          >
-            {milestone.title}
-          </h4>
-          <p className="mt-1 text-[13px] text-white/50 font-display">
-            {milestone.year}
-            {isWatched && ' · Vista'}
-          </p>
-        </div>
-        <ChevronDown
-          className={`w-[18px] h-[18px] shrink-0 text-white/60 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-        />
-      </button>
-
-      <AnimatePresence initial={false}>
-        {isOpen && (
-          <motion.div
-            id={panelId}
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.42, ease: SMOOTH_EASE }}
-            className="overflow-hidden"
-          >
-            <p className="pt-2.5 text-[14px] leading-[1.45] text-white/80">{milestone.whyItMatters}</p>
-            <div className="pt-3 flex items-center gap-1.5 flex-wrap">
-              {milestone.additionalProductionId ? (
-                <>
-                  <DoomsdayWatchButton prod={prod} label="X-Men 1" customTitle="Ver X-Men (2000) en Disney+" />
-                  <DoomsdayWatchButton
-                    prod={getProduction(milestone.additionalProductionId)}
-                    label="X-Men 2"
-                    customTitle="Ver X-Men 2 (2003) en Disney+"
-                  />
-                </>
-              ) : prod && !milestone.isUpcoming ? (
-                <DoomsdayWatchButton prod={prod} />
-              ) : (
-                <span className="text-[11px] text-amber-400 font-medium">Próximamente en cines</span>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+  children?: React.ReactNode;
+}> = ({ posterUrl, title, year, text, isWatched, children }) => (
+  <div className="flex items-start gap-3.5">
+    <div className="relative w-14 h-[84px] rounded-[10px] overflow-hidden shrink-0 bg-zinc-950 border border-white/10">
+      {posterUrl && <img src={posterUrl} alt="" loading="lazy" className="w-full h-full object-cover" />}
+      {isWatched && (
+        <span
+          className="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-emerald-500 text-zinc-950 flex items-center justify-center shadow-[0_0_0_2px_rgba(4,7,20,0.85)]"
+          title="Vista"
+          aria-label="Vista"
+        >
+          <Check className="w-3 h-3" strokeWidth={3.5} />
+        </span>
+      )}
     </div>
-  );
-};
+    <div className="min-w-0 flex-1 pt-0.5">
+      <h4 className="font-display text-[16px] font-bold text-white leading-tight truncate">{title}</h4>
+      <p className="mt-0.5 text-[12px] text-white/50 font-display">
+        {year}
+        {isWatched && <span className="text-emerald-300/90"> · Vista</span>}
+      </p>
+      <p className="mt-1.5 text-[13px] md:text-[14px] leading-[1.4] text-white/80 line-clamp-2">{text}</p>
+      {children && <div className="pt-2.5 flex items-center gap-1.5 flex-wrap">{children}</div>}
+    </div>
+  </div>
+);
 
 export const DoomsdayPrepTab: React.FC<DoomsdayPrepTabProps> = ({ getProduction, baseDelay = 0.04 }) => {
   const { watchedIds } = useMCU();
-  // Figma: la primera tarjeta aparece desplegada
-  const [openId, setOpenId] = useState<string | null>(PREP_MILESTONES[0]?.id ?? null);
 
   const isMilestoneWatched = (m: PrepMilestone) =>
     watchedIds.has(m.productionId) && (!m.additionalProductionId || watchedIds.has(m.additionalProductionId));
@@ -214,21 +163,32 @@ export const DoomsdayPrepTab: React.FC<DoomsdayPrepTabProps> = ({ getProduction,
           </div>
         </motion.div>
 
-        <div className="pt-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-x-6 gap-y-3 items-start">
-          {PREP_MILESTONES.map((milestone, idx) => (
-            <motion.div
-              key={milestone.id}
-              {...fadeUpInView((idx % 3) * 0.1, { y: 22, duration: 1.0 })}
-            >
-              <MilestoneRow
-                milestone={milestone}
-                getProduction={getProduction}
-                isWatched={isMilestoneWatched(milestone)}
-                isOpen={openId === milestone.id}
-                onToggle={() => setOpenId((prev) => (prev === milestone.id ? null : milestone.id))}
-              />
-            </motion.div>
-          ))}
+        <div className="pt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-x-6 gap-y-5 items-start">
+          {PREP_MILESTONES.map((milestone, idx) => {
+            const prod = getProduction(milestone.productionId);
+            return (
+              <motion.div key={milestone.id} {...fadeUpInView((idx % 3) * 0.1, { y: 22, duration: 1.0 })}>
+                <PrepCard
+                  posterUrl={prod?.urlPoster || milestone.posterUrl}
+                  title={milestone.title}
+                  year={milestone.year}
+                  text={milestone.whyItMatters}
+                  isWatched={isMilestoneWatched(milestone)}
+                >
+                  {milestone.additionalProductionId && (
+                    <>
+                      <DoomsdayWatchButton prod={prod} label="X-Men 1" customTitle="Ver X-Men (2000) en Disney+" />
+                      <DoomsdayWatchButton
+                        prod={getProduction(milestone.additionalProductionId)}
+                        label="X-Men 2"
+                        customTitle="Ver X-Men 2 (2003) en Disney+"
+                      />
+                    </>
+                  )}
+                </PrepCard>
+              </motion.div>
+            );
+          })}
         </div>
       </section>
 
@@ -239,29 +199,23 @@ export const DoomsdayPrepTab: React.FC<DoomsdayPrepTabProps> = ({ getProduction,
           <p className="text-[12px] text-white/50">Con saber esto alcanza para entender Doomsday.</p>
         </motion.div>
 
-        <div className="pt-4 -mx-5 px-5 md:mx-0 md:px-0 flex md:grid md:grid-cols-2 lg:grid-cols-1 gap-3 md:gap-x-6 md:gap-y-4 overflow-x-auto md:overflow-visible no-scrollbar snap-x snap-mandatory scroll-px-5">
+        <div className="pt-4 -mx-5 px-5 md:mx-0 md:px-0 flex md:grid md:grid-cols-2 lg:grid-cols-1 gap-4 md:gap-x-6 md:gap-y-5 overflow-x-auto md:overflow-visible no-scrollbar snap-x snap-mandatory scroll-px-5">
           {QUICK_RECAP_ITEMS.map((recap, idx) => {
             const prod = getProduction(recap.productionId);
-            const posterUrl = prod?.urlPoster || recap.posterUrl;
             return (
-              <motion.article
+              <motion.div
                 key={recap.id}
                 {...fadeUpInView((idx % 3) * 0.1, { y: 22, duration: 1.0 })}
-                className="w-[250px] md:w-auto shrink-0 snap-start rounded-[20px] p-[15px]"
+                className="w-[280px] md:w-auto shrink-0 snap-start"
               >
-                <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-[60px] rounded-[8px] overflow-hidden shrink-0 bg-zinc-950 border border-white/10">
-                    {posterUrl && <img src={posterUrl} alt="" loading="lazy" className="w-full h-full object-cover" />}
-                  </div>
-                  <div className="min-w-0">
-                    <h4 className="font-display text-[15px] font-bold text-white leading-tight truncate">
-                      {recap.shortTitle ?? recap.title}
-                    </h4>
-                    <p className="mt-0.5 text-[12px] text-white/50 font-display">{recap.year}</p>
-                  </div>
-                </div>
-                <p className="pt-3 text-[14px] leading-[1.4] text-white/80">{recap.shortTakeaway ?? recap.keyTakeaway}</p>
-              </motion.article>
+                <PrepCard
+                  posterUrl={prod?.urlPoster || recap.posterUrl}
+                  title={recap.shortTitle ?? recap.title}
+                  year={recap.year}
+                  text={recap.shortTakeaway ?? recap.keyTakeaway}
+                  isWatched={watchedIds.has(recap.productionId)}
+                />
+              </motion.div>
             );
           })}
         </div>
