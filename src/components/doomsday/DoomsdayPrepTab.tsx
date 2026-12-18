@@ -34,17 +34,17 @@ const CastCarousel: React.FC = () => {
             type="button"
             aria-label="Reparto anterior"
             onClick={() => scroll(-1)}
-            className="glass-btn w-8 h-8 rounded-full flex items-center justify-center text-white cursor-pointer"
+            className="w-8 h-8 flex items-center justify-center text-white/70 hover:text-white transition-colors drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)] cursor-pointer"
           >
-            <ChevronLeft className="w-4 h-4" strokeWidth={2.5} />
+            <ChevronLeft className="w-5 h-5" strokeWidth={2.5} />
           </button>
           <button
             type="button"
             aria-label="Reparto siguiente"
             onClick={() => scroll(1)}
-            className="glass-btn w-8 h-8 rounded-full flex items-center justify-center text-white cursor-pointer"
+            className="w-8 h-8 flex items-center justify-center text-white/70 hover:text-white transition-colors drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)] cursor-pointer"
           >
-            <ChevronRight className="w-4 h-4" strokeWidth={2.5} />
+            <ChevronRight className="w-5 h-5" strokeWidth={2.5} />
           </button>
         </div>
       </div>

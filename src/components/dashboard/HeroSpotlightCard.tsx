@@ -249,7 +249,7 @@ export const HeroSpotlightCard: React.FC<HeroSpotlightCardProps> = ({
                       setSpotlightIndex((prev) => Math.max(0, prev - 1));
                     }}
                     disabled={spotlightIndex === 0}
-                    className="w-5 h-5 sm:w-5.5 sm:h-5.5 xl:w-6.5 xl:h-6.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 text-white flex items-center justify-center disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer border border-white/10 transition-all shadow-xs"
+                    className="w-5 h-5 sm:w-5.5 sm:h-5.5 xl:w-6.5 xl:h-6.5 active:scale-95 text-white/70 hover:text-white transition-colors drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)] flex items-center justify-center disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer"
                     title="Producción anterior"
                   >
                     <ChevronLeft className="w-3 h-3 xl:w-3.5 xl:h-3.5 stroke-[2.5]" />
@@ -260,7 +260,7 @@ export const HeroSpotlightCard: React.FC<HeroSpotlightCardProps> = ({
                       setSpotlightIndex((prev) => Math.min(spotlightList.length - 1, prev + 1));
                     }}
                     disabled={spotlightIndex >= spotlightList.length - 1}
-                    className="w-5 h-5 sm:w-5.5 sm:h-5.5 xl:w-6.5 xl:h-6.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 text-white flex items-center justify-center disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer border border-white/10 transition-all shadow-xs"
+                    className="w-5 h-5 sm:w-5.5 sm:h-5.5 xl:w-6.5 xl:h-6.5 active:scale-95 text-white/70 hover:text-white transition-colors drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)] flex items-center justify-center disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer"
                     title="Siguiente producción"
                   >
                     <ChevronRight className="w-3 h-3 xl:w-3.5 xl:h-3.5 stroke-[2.5]" />
