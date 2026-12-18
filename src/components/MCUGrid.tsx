@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { MCUItem } from '../types/mcu';
 import { MCUCard } from './MCUCard';
-import { SearchX } from 'lucide-react';
+import { EmptyState } from './common/EmptyState';
 import { useMCU } from '../context/MCUContext';
 import { SMOOTH_EASE, fadeUp } from '../utils/motion';
 
@@ -52,35 +52,7 @@ export const MCUGrid: React.FC<MCUGridProps> = ({ items, nextId, onOpenDetail })
   );
 
   if (items.length === 0) {
-    return (
-      <motion.div
-        {...fadeUp(isInitialMountRef.current ? 0.24 : 0.06, { y: 20, scale: 0.98, duration: 0.75 })}
-        className="glass-panel rounded-3xl p-8 sm:p-10 text-center my-10 max-w-md mx-auto space-y-5 shadow-xl"
-      >
-        <div className="w-14 h-14 bg-[#C81D25]/10 border border-[#C81D25]/20 rounded-full flex items-center justify-center mx-auto text-[#C81D25] shadow-xs">
-          <SearchX className="w-6 h-6 stroke-[1.75]" />
-        </div>
-
-        <div className="space-y-1">
-          <h3 className="font-display font-bold text-lg text-white tracking-tight">
-            No se encontraron producciones
-          </h3>
-          <p className="text-zinc-400 text-xs font-normal leading-relaxed max-w-xs mx-auto">
-            No hay películas o series que coincidan con los filtros aplicados.
-          </p>
-        </div>
-
-        <div className="flex justify-center pt-1">
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="px-6 py-2.5 bg-white text-[#12131A] text-xs font-bold rounded-full transition-all cursor-pointer active:scale-95"
-          >
-            Limpiar Filtros
-          </button>
-        </div>
-      </motion.div>
-    );
+    return <EmptyState onAction={resetFilters} delay={isInitialMountRef.current ? 0.24 : 0.06} />;
   }
 
   const isInitial = isInitialMountRef.current;
