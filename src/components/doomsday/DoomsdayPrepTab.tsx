@@ -118,7 +118,7 @@ export const DoomsdayPrepTab: React.FC<DoomsdayPrepTabProps> = ({ getProduction,
       className="space-y-[22px] md:space-y-8"
     >
       {/* Tráiler (arriba en celular/tablet, a la derecha en escritorio) + Sinopsis */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-[22px] lg:gap-8 items-center">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-[22px] lg:gap-8 items-start">
         <motion.div {...fadeUp(baseDelay + 0.14, { y: 24, scale: 0.98, duration: 1.1 })} className="lg:order-2">
           <LiteYouTubeEmbed
             videoId="lAr_uspgHm8"
@@ -130,7 +130,7 @@ export const DoomsdayPrepTab: React.FC<DoomsdayPrepTabProps> = ({ getProduction,
 
         <motion.div {...fadeUp(baseDelay, { y: 22, duration: 1.05 })} className="lg:order-1 space-y-2">
           <SectionTitle>Sinopsis</SectionTitle>
-          <p className="text-[14px] md:text-[15px] text-white/80 leading-[1.45]">
+          <p className="text-[14px] md:text-[15px] lg:text-[16px] text-white/80 leading-[1.45] lg:leading-[1.6]">
             Tras el colapso inminente de múltiples realidades desatado por las constantes incursiones multiversales, los
             Vengadores, los Cuatro Fantásticos y héroes provenientes de distintas líneas temporales deberán unir fuerzas
             ante una crisis de proporciones cósmicas. Frente a ellos emerge el temible y brillante{' '}
